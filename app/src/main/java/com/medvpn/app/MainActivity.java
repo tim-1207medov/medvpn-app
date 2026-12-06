@@ -238,7 +238,7 @@ public class MainActivity extends Activity {
             return;
         }
         try {
-            Config.parse(new java.io.StringReader(text));
+            Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
         } catch (Exception e) {
             toast("Ключ не похож на конфигурацию WireGuard:\n" + e.getMessage());
             return;
@@ -258,7 +258,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 try {
-                    Config config = Config.parse(new java.io.StringReader(text));
+                    Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
                     backend.setState(tunnel, Tunnel.State.UP, config);
                     getSharedPreferences(PREFS, MODE_PRIVATE)
                             .edit().putString(KEY_CONFIG, text).apply();
