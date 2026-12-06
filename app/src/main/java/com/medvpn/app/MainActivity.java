@@ -1,4 +1,4 @@
-package com.medvpn.app;
+  package com.medvpn.app;
 
 import android.app.Activity;
 import android.content.ClipData;
@@ -238,7 +238,7 @@ public class MainActivity extends Activity {
             return;
         }
         try {
-            Config.parse(text);
+            Config.parse(new java.io.StringReader(text));
         } catch (Exception e) {
             toast("Ключ не похож на конфигурацию WireGuard:\n" + e.getMessage());
             return;
@@ -258,7 +258,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 try {
-                    Config config = Config.parse(text);
+                    Config config = Config.parse(new java.io.StringReader(text));
                     backend.setState(tunnel, Tunnel.State.UP, config);
                     getSharedPreferences(PREFS, MODE_PRIVATE)
                             .edit().putString(KEY_CONFIG, text).apply();
