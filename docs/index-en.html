@@ -4,19 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Med VPN — Access to your work, not a workaround</title>
-<meta name="description" content="Corporate access to internal company systems and personal access to your own infrastructure. 14-day pilot free of charge.">
+<meta name="description" content="Med VPN: employee access to company systems and access to your own servers. Simple, secure, honest.">
 <style>
 :root {
-  --bg: #241608;
-  --surface: #34210C;
-  --stroke: #5A3D16;
-  --text: #FFE9BF;
-  --muted: #C9A468;
-  --accent: #F7B32B;
-  --ok: #7CE38B;
-  --radius: 16px;
-  --gap: clamp(16px, 4vw, 48px);
-  --content: 860px;
+  --bg: #241608; --surface: #34210C; --stroke: #5A3D16;
+  --text: #FFE9BF; --muted: #C9A468; --accent: #F7B32B; --ok: #7CE38B;
+  --radius: 16px; --gap: clamp(16px, 4vw, 48px); --content: 860px;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
@@ -33,9 +26,8 @@ h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.15; margin: 0 0 12px; col
 h2 { font-size: clamp(24px, 4vw, 32px); color: var(--accent); margin: 0 0 10px; }
 h3 { font-size: 19px; color: var(--accent); margin: 0 0 6px; }
 p { margin: 0 0 14px; }
-.lead { font-size: 19px; color: var(--text); max-width: 640px; }
+.lead { font-size: 19px; max-width: 620px; }
 .muted { color: var(--muted); }
-.tagline { font-size: clamp(18px, 2.6vw, 22px); color: var(--text); font-weight: 600; }
 section { padding: calc(var(--gap) * .9) 0; border-top: 1px solid var(--stroke); }
 .hero { padding: calc(var(--gap) * 1.4) 0; border-top: none; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
@@ -58,29 +50,21 @@ ul { margin: 0 0 14px; padding-left: 22px; }
 li { margin-bottom: 6px; }
 .fill { background: rgba(247,179,43,.14); border-bottom: 1px dashed var(--accent); padding: 0 4px; }
 footer { padding: calc(var(--gap) * .8) 0 calc(var(--gap) * 1.2); font-size: 14px; }
-footer a { color: var(--accent); }
 a { color: var(--accent); }
 code { background: var(--surface); border: 1px solid var(--stroke); border-radius: 6px; padding: 1px 6px; }
 @media (max-width: 720px) { .steps, .cards { grid-template-columns: 1fr; } table.tariffs { font-size: 13px; } }
-@media print {
-  body { background: #fff; color: #111; }
-  header.site, .btn { display: none; }
-  section { border-color: #ccc; }
-  .muted { color: #555; } h1, h2, h3 { color: #000; }
-}
 </style>
 </head>
 <body>
 
 <header class="site">
-  <nav aria-label="Main navigation">
+  <nav aria-label="Menu">
     <a class="brand" href="#top">🍯 Med VPN</a>
+    <a href="#what">What it is</a>
     <a href="#companies">For companies</a>
     <a href="#personal">Personal</a>
     <a href="#how">How it works</a>
-    <a href="#security">Security</a>
     <a href="#pricing">Pricing</a>
-    <a href="#docs">Documents</a>
     <a href="#contact">Contact</a>
     <a href="https://tim-1207medov.github.io/medvpn-app/index.html" hreflang="ru">Русский</a>
   </nav>
@@ -89,166 +73,158 @@ code { background: var(--surface); border: 1px solid var(--stroke); border-radiu
 <main id="top">
 
 <section class="hero">
-  <p class="tagline">Access to your work — not a workaround.</p>
-  <h1>Your ERP, CRM and internal tools — at home, in the office, on the road</h1>
-  <p class="lead">Med VPN connects employees to a company's internal systems and links private
-  clients to their own infrastructure. Self-hosted WireGuard core, one-time activation codes,
-  instant access revocation.</p>
+  <h1>Work systems — from anywhere</h1>
+  <p class="lead">Med VPN is an app and a server. A company employee connects to its internal
+  systems: ERP, CRM, cameras. A private person connects to their own servers.</p>
   <div class="cta-row">
-    <a class="btn" href="#contact">Request a pilot</a>
-    <a class="btn ghost" href="#pricing">See pricing</a>
+    <a class="btn" href="#contact">Contact us</a>
+    <a class="btn ghost" href="#pricing">See prices</a>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="h-what">
+  <h2 id="h-what">What a VPN is — plainly</h2>
+  <div class="cards">
+    <div class="card"><h3>A secure tunnel</h3><p>Your phone reaches the right server through a
+    direct "corridor". The data inside is encrypted: nobody sees it on the way.</p></div>
+    <div class="card"><h3>Only what matters</h3><p>The app shows a list of work systems — and only
+    those open. Nothing else.</p></div>
+    <div class="card"><h3>Who uses it</h3><p>Companies — so employees can work from home and
+    trips. People — to reach their own servers from a phone.</p></div>
+    <div class="card"><h3>What we do not do</h3><p>We do not open "the whole internet" and we do
+    not help bypass restrictions. That is against the law, and it is not how we work.</p></div>
   </div>
 </section>
 
 <section id="companies" aria-labelledby="h-companies">
   <h2 id="h-companies">For companies</h2>
-  <p class="lead">An employee is travelling or working remotely — yet the ERP, CRM, cameras and
-  internal databases must keep working. Exposing them to the public internet is a risk.
-  E-mailing configs around is chaos.</p>
+  <p class="lead">At home, on a trip, at a plant — work systems are needed all the time. But
+  opening them to the whole internet is risky, and handing out settings to everyone is a mess.</p>
   <div class="cards">
     <div class="card">
-      <h3>What the company gets</h3>
+      <h3>For the owner</h3>
       <ul>
-        <li>Employees can reach only the selected internal resources.</li>
-        <li>One-time activation codes instead of sending config files.</li>
-        <li>Instant revocation of access with one click.</li>
-        <li>Your own infrastructure: the WireGuard database lives on your server.</li>
+        <li>You see who is connected and to what.</li>
+        <li>Each code is used once — no files to send around.</li>
+        <li>Person left — access closed with one click.</li>
+        <li>Your server, your data.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>What the employee gets</h3>
+      <h3>For the employee</h3>
       <ul>
-        <li>An Android app: enter the code — you are connected.</li>
-        <li>The private key never leaves the phone.</li>
-        <li>A clear list of profiles, one per company.</li>
-        <li>Nothing extra: no ads, no surprises.</li>
+        <li>Install the app, enter the code — done.</li>
+        <li>The code works once.</li>
+        <li>Simple: no settings, no extra windows.</li>
       </ul>
     </div>
   </div>
 </section>
 
 <section id="personal" aria-labelledby="h-personal">
-  <h2 id="h-personal">Personal &amp; self-hosted</h2>
-  <p class="lead">You are a freelancer or a specialist with your own resources: a personal VPS,
-  a home server, a NAS with your archive, client machines. The Personal plan connects you to
-  <b>your own infrastructure</b>.</p>
+  <h2 id="h-personal">Personal use</h2>
+  <p class="lead">You have your own server, NAS or PC you want to reach from a phone? The
+  Personal plan connects your phone to <b>your own</b> devices.</p>
   <ul>
-    <li>One device, one profile — simple by design.</li>
-    <li>The key is generated on your phone and never leaves it.</li>
-    <li>Personal plan: <b>$3 per month</b> (249 ₽ for customers in Russia).</li>
+    <li>One device, one profile — clear at a glance.</li>
+    <li>Price: <b>$3 per month</b> (249 ₽ for customers in Russia).</li>
   </ul>
   <div class="note">
-    <p><b>Straight talk.</b> Med VPN is not a general-purpose consumer VPN. We do not sell
-    "unrestricted internet", and we do not assist with circumvention of any restrictions.
-    The service connects you to specific resources: your company's systems or your own
-    infrastructure.</p>
+    <p><b>Straight talk.</b> We do not sell "the whole internet" — we give access to specific
+    resources: your work systems or your own devices. We do not help bypass restrictions.</p>
   </div>
 </section>
 
 <section id="how" aria-labelledby="h-how">
-  <h2 id="h-how">How it works</h2>
+  <h2 id="h-how">How to connect</h2>
   <div class="steps">
-    <div class="card"><span class="n">1</span><p>Request a pilot — via the website or the Telegram bot.</p></div>
-    <div class="card"><span class="n">2</span><p>The company admin receives activation codes.</p></div>
-    <div class="card"><span class="n">3</span><p>The employee enters the code in the app; the key is generated on the phone.</p></div>
-    <div class="card"><span class="n">4</span><p>Access is live. Employee leaves — revoke in one click.</p></div>
+    <div class="card"><span class="n">1</span><p>Contact us — website or Telegram bot.</p></div>
+    <div class="card"><span class="n">2</span><p>The company gets invitation codes.</p></div>
+    <div class="card"><span class="n">3</span><p>The employee enters a code in the app.</p></div>
+    <div class="card"><span class="n">4</span><p>Done — access works. Need to cut it off? One click.</p></div>
   </div>
 </section>
 
 <section id="security" aria-labelledby="h-sec">
-  <h2 id="h-sec">Security</h2>
+  <h2 id="h-sec">Security — in short</h2>
   <div class="cards">
-    <div class="card"><h3>Keys stay on devices</h3><p>The private key is generated on the employee's device. The server only ever sees the public half.</p></div>
-    <div class="card"><h3>One-time codes</h3><p>An activation code works exactly once and lives from 1 to 90 days.</p></div>
-    <div class="card"><h3>Instant revocation</h3><p>Employee off-boarded or phone lost — access is closed immediately, no config re-sending.</p></div>
-    <div class="card"><h3>Internal resources only</h3><p>AllowedIPs limits what each device can reach: work systems — yes, the open internet — no.</p></div>
+    <div class="card"><h3>The secret stays in the phone</h3><p>The key is created on the device itself. The server never sees it.</p></div>
+    <div class="card"><h3>One code, one use</h3><p>Each code works once and lives from 1 to 90 days.</p></div>
+    <div class="card"><h3>Instant cut-off</h3><p>Phone lost, person left — access is closed right away.</p></div>
+    <div class="card"><h3>Only the work list</h3><p>Only the systems the company allows are reachable. Nothing else.</p></div>
   </div>
 </section>
 
 <section id="pricing" aria-labelledby="h-pricing">
-  <h2 id="h-pricing">Pricing</h2>
-  <p class="muted">All prices in US dollars. Invoices for international clients are issued in USD;
-  customers registered in Russia are billed in rubles.</p>
+  <h2 id="h-pricing">Prices</h2>
+  <p class="muted">Companies outside Russia are billed in US dollars; customers in Russia pay in
+  rubles. The prices are not invented: we looked at what similar services charge and set the
+  market median.</p>
 
   <h3>For companies</h3>
   <table class="tariffs">
-    <tr><th>Plan</th><th>Price</th><th>Term</th><th>Devices</th><th>For</th></tr>
-    <tr><td><b>Pilot</b></td><td>$0</td><td>14 days</td><td>up to 3</td><td>Try the service</td></tr>
-    <tr><td><b>Office</b></td><td><b>$80 per month</b><br>or <b>$960 per year</b></td><td>1 year</td><td>up to 10</td><td>Small teams</td></tr>
-    <tr><td><b>Company</b></td><td><b>$8 per device per month</b><br>annual billing: $96 per device</td><td>1 year</td><td>unlimited</td><td>Whole organisation</td></tr>
+    <tr><th>Plan</th><th>Price</th><th>Term</th><th>Devices</th></tr>
+    <tr><td><b>Pilot</b></td><td>$0</td><td>14 days</td><td>up to 3</td></tr>
+    <tr><td><b>Office</b></td><td><b>$80 per month</b><br>or <b>$960 per year</b></td><td>1 year</td><td>up to 10</td></tr>
+    <tr><td><b>Company</b></td><td><b>$8 per device per month</b><br>annual: $96 per device</td><td>1 year</td><td>unlimited</td></tr>
   </table>
 
   <h3>Personal</h3>
   <table class="tariffs">
-    <tr><th>Plan</th><th>Price</th><th>Term</th><th>Devices</th><th>For</th></tr>
-    <tr><td><b>Personal</b></td><td><b>$3 per month</b></td><td>monthly</td><td>1</td><td>Your own VPS, home server, NAS</td></tr>
+    <tr><th>Plan</th><th>Price</th><th>Term</th><th>Devices</th></tr>
+    <tr><td><b>Personal</b></td><td><b>$3 per month</b></td><td>monthly</td><td>1</td></tr>
   </table>
 
   <div class="note">
-    <p><b>How prices were set.</b> Tariffs are derived from publicly listed VPN pricing as of
-    December 2026: entry-level business VPNs run $5–8 per user per month, cloud VPN platforms
-    $7–14; the median is about $8 per device per month. Med VPN prices sit at the median —
-    no dumping, no inflating.</p>
-  </div>
-
-  <div class="note">
-    <p><b>Referral program.</b> Are you an IT consultant or reseller? Recommend Med VPN to your
-    clients and earn a commission on annual contracts
-    <span class="fill">[to be filled: commission size]</span>. A referral code is issued automatically.</p>
+    <p><b>Recommend us — earn a share.</b> A consultant or reseller? Recommend Med VPN and get a
+    commission on annual contracts <span class="fill">[to be filled: commission size]</span>.</p>
   </div>
 </section>
 
 <section id="docs" aria-labelledby="h-docs">
-  <h2 id="h-docs">Documents</h2>
-  <p>We operate transparently: the terms are available before any payment.</p>
+  <h2 id="h-docs">Rules and documents</h2>
+  <p>Read the terms before paying. Links will appear here:</p>
   <ul>
-    <li><b>Service agreement (public offer)</b> — <span class="fill">[to be filled]</span>.</li>
-    <li><b>Privacy policy</b> — <span class="fill">[to be filled]</span>.</li>
-    <li><b>Refund policy</b> — <span class="fill">[to be filled]</span>.</li>
-    <li><b>Operator details</b> — <span class="fill">[to be filled: after registration is complete]</span>.</li>
+    <li><b>Service agreement</b> — <span class="fill">[to be filled]</span>.</li>
+    <li><b>How we handle data</b> — <span class="fill">[to be filled]</span>.</li>
+    <li><b>Refunds</b> — <span class="fill">[to be filled]</span>.</li>
+    <li><b>Operator details</b> — <span class="fill">[to be filled]</span>.</li>
   </ul>
 </section>
 
 <section id="status-section" aria-labelledby="h-status">
-  <h2 id="h-status">Service status</h2>
-  <p>A public status page shows whether the service is up and how many companies and devices
-  are connected — aggregate numbers only, no client data.</p>
-  <p>Once the server is deployed, the status page will live at <code>/status</code> —
-  <span class="fill">[to be filled: full URL after deployment]</span>.</p>
+  <h2 id="h-status">Is the service up</h2>
+  <p>A public page will show whether the system works and how many companies are connected.
+  No client data there — just overall numbers.</p>
+  <p>The link will appear after deployment: <code>/status</code> —
+  <span class="fill">[to be filled]</span>.</p>
 </section>
 
 <section id="contact" aria-labelledby="h-contact">
   <h2 id="h-contact">Contact us</h2>
-  <p>The easiest way to request a pilot is the Telegram bot: it asks three short questions
-  and we get back to you within one business day.</p>
   <ul>
-    <li>Telegram bot: <b>@MedVPNBot</b> — <span class="fill">[to be filled: real bot link]</span></li>
-    <li>E-mail: <span class="fill">[to be filled: support address]</span></li>
+    <li>Telegram bot: <b>@MedVPNBot</b> — <span class="fill">[to be filled: link]</span></li>
+    <li>E-mail: <span class="fill">[to be filled]</span></li>
     <li>Phone: <span class="fill">[to be filled]</span></li>
   </ul>
 </section>
 
 <section id="legal" aria-labelledby="h-legal">
-  <h2 id="h-legal">Legal</h2>
-  <p>Med VPN is operated from Russia as a business-grade access service: companies connect their
-  employees to their own internal systems. This model does not fall under the public consumer-VPN
-  registration requirements applicable to mass-market services.</p>
+  <h2 id="h-legal">About the law</h2>
+  <p>Employees connecting to their own company's systems is a normal, lawful business service.
+  This model does not require registration as a public consumer VPN.</p>
   <div class="note warn">
-    <p>We do not assist with or promote circumvention of internet restrictions, and we do not sell
-    unrestricted global internet access. The service is intended solely for access to internal
-    corporate systems and self-owned infrastructure.</p>
+    <p>We do not help bypass restrictions and we do not sell unrestricted internet access.
+    The service is for work systems and self-owned devices only.</p>
   </div>
 </section>
 
 </main>
 
 <footer>
-  <p><b>Med VPN</b> — corporate and personal access. The project is under active development,
-  open source: <a href="https://github.com/tim-1207medov/medvpn-app">GitHub: tim-1207medov/medvpn-app</a>.</p>
-  <p>Русскоязычная версия для клиентов в России: <a href="https://tim-1207medov.github.io/medvpn-app/index.html">Русский</a>.</p>
-  <p class="muted">The service does not guarantee uninterrupted operation and is not liable for
-  users' actions. Use of the service must comply with applicable law. USD prices are indicative
-  and recalculated at the exchange rate on the payment date.</p>
+  <p><b>Med VPN</b> — an open project: <a href="https://github.com/tim-1207medov/medvpn-app">GitHub</a>.
+  Russian version: <a href="https://tim-1207medov.github.io/medvpn-app/index.html">Русский</a>.</p>
+  <p class="muted">The service does not promise uninterrupted operation. USD prices are estimates.</p>
 </footer>
 
 </body>
