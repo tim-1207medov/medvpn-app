@@ -570,7 +570,14 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 try {
-                    KeyPair kp = new KeyPair(Key.generatePrivateKey());
+                    // Генерация приватного ключа: 32 случайных байта, нормализация по RFC 7748
+                    byte[] privBytes = new byte[32];
+                    java.security.SecureRandom random = new java.security.SecureRandom();
+                    random.nextBytes(privBytes);
+                    privBytes[0] &= (byte) 248;
+                    privBytes[31] &= (byte) 127;
+                    privBytes[31] |= (byte) 64;
+                    KeyPair kp = new KeyPair(new Key(privBytes));
                     JSONObject body = new JSONObject();
                     body.put("code", fCode);
                     body.put("device_name", fDevice);
