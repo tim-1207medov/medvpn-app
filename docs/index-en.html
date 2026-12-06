@@ -3,228 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Med VPN — Access to your work, not a workaround</title>
-<meta name="description" content="Med VPN: employee access to company systems and access to your own servers. Simple, secure, honest.">
+<title>Med VPN — a key to your own files</title>
+<meta name="description" content="Connect to your own computer from your phone. First 14 days free.">
 <style>
 :root {
-  --bg: #241608; --surface: #34210C; --stroke: #5A3D16;
-  --text: #FFE9BF; --muted: #C9A468; --accent: #F7B32B; --ok: #7CE38B;
-  --radius: 16px; --gap: clamp(16px, 4vw, 48px); --content: 860px;
+  --bg: #241608;
+  --surface: #34210C;
+  --stroke: #5A3D16;
+  --text: #FFE9BF;
+  --muted: #C9A468;
+  --accent: #F7B32B;
+  --ok: #7CE38B;
+  --radius: 16px;
+  --gap: clamp(16px, 4vw, 48px);
+  --content: 760px;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 17px; line-height: 1.6; }
+  font-size: 18px; line-height: 1.65; }
 main, footer { max-width: var(--content); margin: 0 auto; padding: 0 20px; }
 header.site { border-bottom: 1px solid var(--stroke); background: rgba(36,22,8,.92); }
 nav { max-width: var(--content); margin: 0 auto; padding: 14px 20px;
-  display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+  display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
 nav .brand { color: var(--accent); font-weight: 800; margin-right: auto; font-size: 18px; text-decoration: none; }
-nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 6px 10px; border-radius: 8px; }
 nav a:hover, nav a:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
-h2 { font-size: clamp(24px, 4vw, 32px); color: var(--accent); margin: 0 0 10px; }
+h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.15; margin: 0 0 14px; color: var(--accent); }
+h2 { font-size: clamp(24px, 4vw, 30px); color: var(--accent); margin: 0 0 10px; }
 h3 { font-size: 19px; color: var(--accent); margin: 0 0 6px; }
 p { margin: 0 0 14px; }
-.lead { font-size: 19px; max-width: 620px; }
+.lead { font-size: 20px; max-width: 620px; }
 .muted { color: var(--muted); }
 section { padding: calc(var(--gap) * .9) 0; border-top: 1px solid var(--stroke); }
 .hero { padding: calc(var(--gap) * 1.4) 0; border-top: none; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .btn { display: inline-block; background: var(--accent); color: #2B1B06; font-weight: 800;
   padding: 13px 26px; border-radius: 999px; text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
 .btn:hover, .btn:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.steps .n { color: var(--accent); font-weight: 800; font-size: 22px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.steps .n { color: var(--accent); font-weight: 800; font-size: 24px; }
 .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 18px; }
 table.tariffs { width: 100%; border-collapse: collapse; margin: 14px 0; }
-table.tariffs th, table.tariffs td { border: 1px solid var(--stroke); padding: 12px 14px; text-align: left; font-size: 15px; }
+table.tariffs th, table.tariffs td { border: 1px solid var(--stroke); padding: 12px 14px; text-align: left; font-size: 16px; }
 table.tariffs th { color: var(--accent); background: var(--surface); }
 table.tariffs td b { color: var(--accent); }
 .note { background: var(--surface); border-left: 4px solid var(--accent); border-radius: 10px;
   padding: 14px 18px; margin: 16px 0; }
 .note.warn { border-left-color: #E5733A; }
 ul { margin: 0 0 14px; padding-left: 22px; }
-li { margin-bottom: 6px; }
+li { margin-bottom: 8px; }
 .fill { background: rgba(247,179,43,.14); border-bottom: 1px dashed var(--accent); padding: 0 4px; }
 footer { padding: calc(var(--gap) * .8) 0 calc(var(--gap) * 1.2); font-size: 14px; }
-a { color: var(--accent); }
-code { background: var(--surface); border: 1px solid var(--stroke); border-radius: 6px; padding: 1px 6px; }
-@media (max-width: 720px) { .steps, .cards { grid-template-columns: 1fr; } table.tariffs { font-size: 13px; } }
+@media (max-width: 720px) { .steps, .cards { grid-template-columns: 1fr; } table.tariffs { font-size: 14px; } }
 </style>
 </head>
 <body>
 
 <header class="site">
-  <nav aria-label="Menu">
+  <nav aria-label="Sections">
     <a class="brand" href="#top">🍯 Med VPN</a>
-    <a href="#what">What it is</a>
-    <a href="#companies">For companies</a>
-    <a href="#personal">Personal</a>
-    <a href="#how">How it works</a>
-    <a href="#pricing">Pricing</a>
+    <a href="#what">What is it</a>
+    <a href="#why">Why</a>
+    <a href="#how">Get started</a>
+    <a href="#price">Prices</a>
+    <a href="#firm">For companies</a>
     <a href="#contact">Contact</a>
-    <a href="https://tim-1207medov.github.io/medvpn-app/index.html" hreflang="ru">Русский</a>
   </nav>
 </header>
 
 <main id="top">
 
 <section class="hero">
-  <h1>Work systems — from anywhere</h1>
-  <p class="lead">Med VPN is an app and a server. A company employee connects to its internal
-  systems: ERP, CRM, cameras. A private person connects to their own servers.</p>
+  <h1>Your files, wherever you are</h1>
+  <p class="lead">You left home, but important files stayed on your home computer. Med VPN
+  connects your phone to <b>your own</b> computer. Like a key to your own flat: you can get in,
+  strangers can't.</p>
   <div class="cta-row">
     <a class="btn" href="#contact">Contact us</a>
-    <a class="btn ghost" href="#pricing">See prices</a>
+    <a class="btn ghost" href="#price">See prices</a>
   </div>
 </section>
 
 <section id="what" aria-labelledby="h-what">
-  <h2 id="h-what">What a VPN is — plainly</h2>
-  <div class="cards">
-    <div class="card"><h3>A secure tunnel</h3><p>Your phone reaches the right server through a
-    direct "corridor". The data inside is encrypted: nobody sees it on the way.</p></div>
-    <div class="card"><h3>Only what matters</h3><p>The app shows a list of work systems — and only
-    those open. Nothing else.</p></div>
-    <div class="card"><h3>Who uses it</h3><p>Companies — so employees can work from home and
-    trips. People — to reach their own servers from a phone.</p></div>
-    <div class="card"><h3>What we do not do</h3><p>We do not open "the whole internet" and we do
-    not help bypass restrictions. That is against the law, and it is not how we work.</p></div>
-  </div>
+  <h2 id="h-what">What is it?</h2>
+  <p>A phone app. You enter a code — and your phone connects to your home computer, server or
+  any device you own. From then on you see those devices as if you were sitting right in
+  front of them.</p>
+  <p class="muted">No complicated setup. The code works like a one-time SMS code: type it once — done.</p>
 </section>
 
-<section id="companies" aria-labelledby="h-companies">
-  <h2 id="h-companies">For companies</h2>
-  <p class="lead">At home, on a trip, at a plant — work systems are needed all the time. But
-  opening them to the whole internet is risky, and handing out settings to everyone is a mess.</p>
+<section id="why" aria-labelledby="h-why">
+  <h2 id="h-why">Why you might want it</h2>
   <div class="cards">
-    <div class="card">
-      <h3>For the owner</h3>
-      <ul>
-        <li>You see who is connected and to what.</li>
-        <li>Each code is used once — no files to send around.</li>
-        <li>Person left — access closed with one click.</li>
-        <li>Your server, your data.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>For the employee</h3>
-      <ul>
-        <li>Install the app, enter the code — done.</li>
-        <li>The code works once.</li>
-        <li>Simple: no settings, no extra windows.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="personal" aria-labelledby="h-personal">
-  <h2 id="h-personal">Personal use</h2>
-  <p class="lead">You have your own server, NAS or PC you want to reach from a phone? The
-  Personal plan connects your phone to <b>your own</b> devices.</p>
-  <ul>
-    <li>One device, one profile — clear at a glance.</li>
-    <li>Price: <b>$3 per month</b> (249 ₽ for customers in Russia).</li>
-  </ul>
-  <div class="note">
-    <p><b>Straight talk.</b> We do not sell "the whole internet" — we give access to specific
-    resources: your work systems or your own devices. We do not help bypass restrictions.</p>
+    <div class="card"><h3>Files with you</h3><p>Left a document on your home computer? Open it from your phone, from anywhere.</p></div>
+    <div class="card"><h3>Your own server</h3><p>Got a home server or a NAS (a "closet" for files)? Look through it and edit while you're out.</p></div>
+    <div class="card"><h3>Your own cameras</h3><p>Cameras you installed yourself at home or at your dacha — check the picture from your phone.</p></div>
+    <div class="card"><h3>Your own programs</h3><p>A game, a program or a download running at home? Check and control it while you're away.</p></div>
   </div>
 </section>
 
 <section id="how" aria-labelledby="h-how">
-  <h2 id="h-how">How to connect</h2>
+  <h2 id="h-how">Get started — three steps</h2>
   <div class="steps">
-    <div class="card"><span class="n">1</span><p>Contact us — website or Telegram bot.</p></div>
-    <div class="card"><span class="n">2</span><p>The company gets invitation codes.</p></div>
-    <div class="card"><span class="n">3</span><p>The employee enters a code in the app.</p></div>
-    <div class="card"><span class="n">4</span><p>Done — access works. Need to cut it off? One click.</p></div>
+    <div class="card"><span class="n">1</span><p>Write to us. We'll tell you what to switch on at home.</p></div>
+    <div class="card"><span class="n">2</span><p>You get a code. It works once, like an SMS code.</p></div>
+    <div class="card"><span class="n">3</span><p>Type the code in the app — done. The connection is live.</p></div>
   </div>
 </section>
 
-<section id="security" aria-labelledby="h-sec">
-  <h2 id="h-sec">Security — in short</h2>
-  <div class="cards">
-    <div class="card"><h3>The secret stays in the phone</h3><p>The key is created on the device itself. The server never sees it.</p></div>
-    <div class="card"><h3>One code, one use</h3><p>Each code works once and lives from 1 to 90 days.</p></div>
-    <div class="card"><h3>Instant cut-off</h3><p>Phone lost, person left — access is closed right away.</p></div>
-    <div class="card"><h3>Only the work list</h3><p>Only the systems the company allows are reachable. Nothing else.</p></div>
-  </div>
-</section>
-
-<section id="pricing" aria-labelledby="h-pricing">
-  <h2 id="h-pricing">Prices</h2>
-  <p class="muted">Companies outside Russia are billed in US dollars; customers in Russia pay in
-  rubles. The prices are not invented: we looked at what similar services charge and set the
-  market median.</p>
-
-  <h3>For companies</h3>
+<section id="price" aria-labelledby="h-price">
+  <h2 id="h-price">Prices</h2>
   <table class="tariffs">
-    <tr><th>Plan</th><th>Price</th><th>Term</th><th>Devices</th></tr>
-    <tr><td><b>Pilot</b></td><td>$0</td><td>14 days</td><td>up to 3</td></tr>
-    <tr><td><b>Office</b></td><td><b>$80 per month</b><br>or <b>$960 per year</b></td><td>1 year</td><td>up to 10</td></tr>
-    <tr><td><b>Company</b></td><td><b>$8 per device per month</b><br>annual: $96 per device</td><td>1 year</td><td>unlimited</td></tr>
-  </table>
-
-  <h3>Personal</h3>
-  <table class="tariffs">
-    <tr><th>Plan</th><th>Price</th><th>Term</th><th>Devices</th></tr>
+    <tr><th>What</th><th>Price</th><th>Term</th><th>Devices</th></tr>
+    <tr><td><b>Try it</b></td><td>$0</td><td>14 days</td><td>up to 3</td></tr>
     <tr><td><b>Personal</b></td><td><b>$3 per month</b></td><td>monthly</td><td>1</td></tr>
   </table>
+  <p class="muted">We looked at what similar services charge and set about the same price.
+  Not the cheapest, not the most expensive.</p>
+</section>
 
-  <div class="note">
-    <p><b>Recommend us — earn a share.</b> A consultant or reseller? Recommend Med VPN and get a
-    commission on annual contracts <span class="fill">[to be filled: commission size]</span>.</p>
+<section id="firm" aria-labelledby="h-firm">
+  <h2 id="h-firm">For companies</h2>
+  <p>Running a company? Same idea, many keys: every employee gets their own. Someone leaves —
+  their key is taken away with one click, and they can't get in anymore.</p>
+  <table class="tariffs">
+    <tr><th>What</th><th>Price</th><th>Term</th><th>Devices</th></tr>
+    <tr><td><b>Try it</b></td><td>$0</td><td>14 days</td><td>up to 3</td></tr>
+    <tr><td><b>Small team</b></td><td><b>$80 per month</b></td><td>1 year</td><td>up to 10</td></tr>
+    <tr><td><b>Big company</b></td><td><b>$8 per device per month</b></td><td>1 year</td><td>as many as you need</td></tr>
+  </table>
+</section>
+
+<section id="safe" aria-labelledby="h-safe">
+  <h2 id="h-safe">Is it safe?</h2>
+  <div class="cards">
+    <div class="card"><h3>The key is yours only</h3><p>The secret key lives only on your phone. We never see it or store it.</p></div>
+    <div class="card"><h3>Code works once</h3><p>An activation code triggers exactly once. The second time it doesn't work.</p></div>
+    <div class="card"><h3>Revoke instantly</h3><p>Lost your phone? Tell us — access is closed right away.</p></div>
+    <div class="card"><h3>Yours only</h3><p>The app opens only your own devices. No "whole internet" on top.</p></div>
   </div>
 </section>
 
-<section id="docs" aria-labelledby="h-docs">
-  <h2 id="h-docs">Rules and documents</h2>
-  <p>Read the terms before paying. Links will appear here:</p>
-  <ul>
-    <li><b>Service agreement</b> — <span class="fill">[to be filled]</span>.</li>
-    <li><b>How we handle data</b> — <span class="fill">[to be filled]</span>.</li>
-    <li><b>Refunds</b> — <span class="fill">[to be filled]</span>.</li>
-    <li><b>Operator details</b> — <span class="fill">[to be filled]</span>.</li>
-  </ul>
-</section>
-
-<section id="status-section" aria-labelledby="h-status">
-  <h2 id="h-status">Is the service up</h2>
-  <p>A public page will show whether the system works and how many companies are connected.
-  No client data there — just overall numbers.</p>
-  <p>The link will appear after deployment: <code>/status</code> —
-  <span class="fill">[to be filled]</span>.</p>
+<section id="honest" aria-labelledby="h-honest">
+  <h2 id="h-honest">Straight talk</h2>
+  <div class="note warn">
+    <p>This is not "the internet without rules". We <b>do not help bypass restrictions</b> and we
+    do not sell unlimited global internet. The service opens access only to your own devices:
+    your computer, your server, your work systems. That is why it is legal.</p>
+  </div>
 </section>
 
 <section id="contact" aria-labelledby="h-contact">
   <h2 id="h-contact">Contact us</h2>
+  <p>Write to us — we answer within one business day.</p>
   <ul>
-    <li>Telegram bot: <b>@MedVPNBot</b> — <span class="fill">[to be filled: link]</span></li>
-    <li>E-mail: <span class="fill">[to be filled]</span></li>
+    <li>Telegram: <b>@MedVPNBot</b> — <span class="fill">[to be filled: link]</span></li>
+    <li>E-mail: <span class="fill">[to be filled: support address]</span></li>
     <li>Phone: <span class="fill">[to be filled]</span></li>
   </ul>
-</section>
-
-<section id="legal" aria-labelledby="h-legal">
-  <h2 id="h-legal">About the law</h2>
-  <p>Employees connecting to their own company's systems is a normal, lawful business service.
-  This model does not require registration as a public consumer VPN.</p>
-  <div class="note warn">
-    <p>We do not help bypass restrictions and we do not sell unrestricted internet access.
-    The service is for work systems and self-owned devices only.</p>
-  </div>
 </section>
 
 </main>
 
 <footer>
-  <p><b>Med VPN</b> — an open project: <a href="https://github.com/tim-1207medov/medvpn-app">GitHub</a>.
-  Russian version: <a href="https://tim-1207medov.github.io/medvpn-app/index.html">Русский</a>.</p>
-  <p class="muted">The service does not promise uninterrupted operation. USD prices are estimates.</p>
+  <p class="muted">Med VPN — access to your own devices. Prices in USD for international clients.
+  The service does not guarantee uninterrupted operation.</p>
 </footer>
 
 </body>

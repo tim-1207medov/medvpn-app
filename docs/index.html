@@ -3,232 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Med VPN — доступ к работе, а не к обходу</title>
-<meta name="description" content="Med VPN: доступ сотрудников к рабочим системам и доступ к своим собственным серверам. Просто, безопасно, честно.">
+<title>Med VPN — ключ к твоим файлам</title>
+<meta name="description" content="Подключись к своему компьютеру с телефона. Первые 14 дней бесплатно.">
 <style>
 :root {
-  --bg: #241608; --surface: #34210C; --stroke: #5A3D16;
-  --text: #FFE9BF; --muted: #C9A468; --accent: #F7B32B; --ok: #7CE38B;
-  --radius: 16px; --gap: clamp(16px, 4vw, 48px); --content: 860px;
+  --bg: #241608;
+  --surface: #34210C;
+  --stroke: #5A3D16;
+  --text: #FFE9BF;
+  --muted: #C9A468;
+  --accent: #F7B32B;
+  --ok: #7CE38B;
+  --radius: 16px;
+  --gap: clamp(16px, 4vw, 48px);
+  --content: 760px;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 17px; line-height: 1.6; }
+  font-size: 18px; line-height: 1.65; }
 main, footer { max-width: var(--content); margin: 0 auto; padding: 0 20px; }
 header.site { border-bottom: 1px solid var(--stroke); background: rgba(36,22,8,.92); }
 nav { max-width: var(--content); margin: 0 auto; padding: 14px 20px;
-  display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+  display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
 nav .brand { color: var(--accent); font-weight: 800; margin-right: auto; font-size: 18px; text-decoration: none; }
-nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 6px 10px; border-radius: 8px; }
 nav a:hover, nav a:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
-h2 { font-size: clamp(24px, 4vw, 32px); color: var(--accent); margin: 0 0 10px; }
+h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.15; margin: 0 0 14px; color: var(--accent); }
+h2 { font-size: clamp(24px, 4vw, 30px); color: var(--accent); margin: 0 0 10px; }
 h3 { font-size: 19px; color: var(--accent); margin: 0 0 6px; }
 p { margin: 0 0 14px; }
-.lead { font-size: 19px; max-width: 620px; }
+.lead { font-size: 20px; max-width: 620px; }
 .muted { color: var(--muted); }
 section { padding: calc(var(--gap) * .9) 0; border-top: 1px solid var(--stroke); }
 .hero { padding: calc(var(--gap) * 1.4) 0; border-top: none; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .btn { display: inline-block; background: var(--accent); color: #2B1B06; font-weight: 800;
   padding: 13px 26px; border-radius: 999px; text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
 .btn:hover, .btn:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.steps .n { color: var(--accent); font-weight: 800; font-size: 22px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.steps .n { color: var(--accent); font-weight: 800; font-size: 24px; }
 .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 18px; }
 table.tariffs { width: 100%; border-collapse: collapse; margin: 14px 0; }
-table.tariffs th, table.tariffs td { border: 1px solid var(--stroke); padding: 12px 14px; text-align: left; font-size: 15px; }
+table.tariffs th, table.tariffs td { border: 1px solid var(--stroke); padding: 12px 14px; text-align: left; font-size: 16px; }
 table.tariffs th { color: var(--accent); background: var(--surface); }
 table.tariffs td b { color: var(--accent); }
 .note { background: var(--surface); border-left: 4px solid var(--accent); border-radius: 10px;
   padding: 14px 18px; margin: 16px 0; }
 .note.warn { border-left-color: #E5733A; }
 ul { margin: 0 0 14px; padding-left: 22px; }
-li { margin-bottom: 6px; }
+li { margin-bottom: 8px; }
 .fill { background: rgba(247,179,43,.14); border-bottom: 1px dashed var(--accent); padding: 0 4px; }
 footer { padding: calc(var(--gap) * .8) 0 calc(var(--gap) * 1.2); font-size: 14px; }
-a { color: var(--accent); }
-code { background: var(--surface); border: 1px solid var(--stroke); border-radius: 6px; padding: 1px 6px; }
-@media (max-width: 720px) { .steps, .cards { grid-template-columns: 1fr; } table.tariffs { font-size: 13px; } }
+@media (max-width: 720px) { .steps, .cards { grid-template-columns: 1fr; } table.tariffs { font-size: 14px; } }
 </style>
 </head>
 <body>
 
 <header class="site">
-  <nav aria-label="Меню">
+  <nav aria-label="Разделы">
     <a class="brand" href="#top">🍯 Med VPN</a>
-    <a href="#what">Что это</a>
-    <a href="#companies">Компаниям</a>
-    <a href="#personal">Личное</a>
-    <a href="#how">Как работает</a>
-    <a href="#tariffs">Цены</a>
-    <a href="#contact">Написать нам</a>
-    <a href="https://tim-1207medov.github.io/medvpn-app/index-en.html" hreflang="en">English</a>
+    <a href="#what">Что это?</a>
+    <a href="#why">Зачем?</a>
+    <a href="#how">Как начать</a>
+    <a href="#price">Сколько стоит</a>
+    <a href="#firm">Для фирм</a>
+    <a href="#contact">Связаться</a>
   </nav>
 </header>
 
 <main id="top">
 
 <section class="hero">
-  <h1>Рабочие сервисы — с любого места</h1>
-  <p class="lead">Med VPN — приложение и сервер. Сотрудник компании подключается к её внутренним
-  системам: 1С, базе клиентов, камерам. А частный человек — к своим собственным серверам.</p>
+  <h1>Ключ к своим файлам. Где бы ты ни был</h1>
+  <p class="lead">Ты не дома, а важные файлы — на твоём компьютере дома. Med VPN соединяет
+  твой телефон с <b>твоим же</b> компьютером. Как ключ от своей квартиры: в свою заходишь,
+  к чужим ключей нет.</p>
   <div class="cta-row">
     <a class="btn" href="#contact">Написать нам</a>
-    <a class="btn ghost" href="#tariffs">Смотреть цены</a>
+    <a class="btn ghost" href="#price">Сколько стоит</a>
   </div>
 </section>
 
 <section id="what" aria-labelledby="h-what">
-  <h2 id="h-what">Что такое VPN — просто</h2>
-  <div class="cards">
-    <div class="card"><h3>Это защищённый туннель</h3><p>Телефон соединяется с нужным сервером
-    прямым «коридором». Данные в нём зашифрованы: никто по дороге их не видит.</p></div>
-    <div class="card"><h3>Видно только нужное</h3><p>Приложение показывает список рабочих систем —
-    и только они открываются. Личное и остальное сюда не попадает.</p></div>
-    <div class="card"><h3>Кто пользуется</h3><p>Компании — чтобы сотрудники работали из дома и
-    командировки. Люди — чтобы заходить на свои серверы с телефона.</p></div>
-    <div class="card"><h3>Чего мы не делаем</h3><p>Мы не открываем «весь интернет» и не помогаем
-    обходить запреты. Это против закона, и мы так не работаем.</p></div>
-  </div>
+  <h2 id="h-what">Что это такое?</h2>
+  <p>Это приложение на телефон. Ты вводишь код — и телефон соединяется с твоим домашним
+  компьютером, сервером или любой твоей техникой. Дальше ты видишь эти устройства так,
+  как будто сидишь рядом с ними.</p>
+  <p class="muted">Никаких сложных настроек. Код — как код из SMS: один раз ввёл — заработало.</p>
 </section>
 
-<section id="companies" aria-labelledby="h-companies">
-  <h2 id="h-companies">Компаниям</h2>
-  <p class="lead">Дома, в командировке, на производстве — рабочие системы нужны всегда.
-  Но открывать их в общий интернет опасно, а раздавать настройки каждому — головная боль.</p>
+<section id="why" aria-labelledby="h-why">
+  <h2 id="h-why">Зачем это нужно обычному человеку</h2>
   <div class="cards">
-    <div class="card">
-      <h3>Руководителю</h3>
-      <ul>
-        <li>Видно, кто подключён и к чему.</li>
-        <li>Один код даётся один раз — пересылать файлы не нужно.</li>
-        <li>Человек уволился — доступ закрыли одной кнопкой.</li>
-        <li>Сервер — ваш, данные — ваши.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Сотруднику</h3>
-      <ul>
-        <li>Скачал приложение, ввёл код — готово.</li>
-        <li>Код работает один раз.</li>
-        <li>Всё просто: без настроек и лишних окон.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="personal" aria-labelledby="h-personal">
-  <h2 id="h-personal">Личное — для себя</h2>
-  <p class="lead">У вас есть свой сервер, NAS или компьютер, к которым нужен доступ с телефона?
-  Тариф «Персональный» соединяет телефон с <b>вашими собственными</b> устройствами.</p>
-  <ul>
-    <li>Одно устройство, один профиль — всё видно с первого взгляда.</li>
-    <li>Цена: <b>249 ₽ в месяц</b> (≈ $3).</li>
-  </ul>
-  <div class="note">
-    <p><b>Честно.</b> Мы продаём не «весь интернет», а доступ к вашим конкретным ресурсам —
-    рабочим или личным. Обходить блокировки мы не помогаем: по закону так делать нельзя.</p>
+    <div class="card"><h3>Файлы с собой</h3><p>Забыл документ на домашнем компьютере? Открой его с телефона, откуда угодно.</p></div>
+    <div class="card"><h3>Свой сервер</h3><p>Есть дома сервер или «кладовка» для файлов (NAS)? Смотри и редактируй, когда тебя нет дома.</p></div>
+    <div class="card"><h3>Свои камеры</h3><p>Ты сам ставил камеры дома или на даче — смотри картинку с телефона.</p></div>
+    <div class="card"><h3>Свои программы</h3><p>Запущена дома игра, программа или закачка? Проверяй и управляй, пока ты на учёбе или на работе.</p></div>
   </div>
 </section>
 
 <section id="how" aria-labelledby="h-how">
-  <h2 id="h-how">Как подключиться</h2>
+  <h2 id="h-how">Как начать — три шага</h2>
   <div class="steps">
-    <div class="card"><span class="n">1</span><p>Написать нам — сайт или бот в Telegram.</p></div>
-    <div class="card"><span class="n">2</span><p>Компании выдаются коды-приглашения.</p></div>
-    <div class="card"><span class="n">3</span><p>Сотрудник вводит код в приложении.</p></div>
-    <div class="card"><span class="n">4</span><p>Всё — доступ работает. Нужно закрыть? Одна кнопка.</p></div>
+    <div class="card"><span class="n">1</span><p>Напиши нам. Мы подскажем, что включить на твоём компьютере.</p></div>
+    <div class="card"><span class="n">2</span><p>Получишь код. Он работает один раз, как код из SMS.</p></div>
+    <div class="card"><span class="n">3</span><p>Ввёл код в приложении — готово. Соединение работает.</p></div>
   </div>
 </section>
 
-<section id="security" aria-labelledby="h-sec">
-  <h2 id="h-sec">Безопасность — коротко</h2>
+<section id="price" aria-labelledby="h-price">
+  <h2 id="h-price">Сколько стоит</h2>
+  <table class="tariffs">
+    <tr><th>Что</th><th>Цена</th><th>Срок</th><th>Сколько устройств</th></tr>
+    <tr><td><b>Попробовать</b></td><td>0 ₽ — бесплатно</td><td>14 дней</td><td>до 3</td></tr>
+    <tr><td><b>Дальше для себя</b></td><td><b>249 ₽ в месяц</b> (примерно $3)</td><td>месяц</td><td>1</td></tr>
+  </table>
+  <p class="muted">Мы посмотрели, сколько берут похожие сервисы, и поставили примерно ту же цену.
+  Не дешевле всех и не дороже всех.</p>
+</section>
+
+<section id="firm" aria-labelledby="h-firm">
+  <h2 id="h-firm">Для фирм</h2>
+  <p>У тебя есть своя фирма? Тогда всё то же самое, но ключей много: каждый работник получает
+  свой. Работник уволился — его ключ забирается одной кнопкой, и он больше не заходит.</p>
+  <table class="tariffs">
+    <tr><th>Что</th><th>Цена</th><th>Срок</th><th>Сколько устройств</th></tr>
+    <tr><td><b>Попробовать</b></td><td>0 ₽ — бесплатно</td><td>14 дней</td><td>до 3</td></tr>
+    <tr><td><b>Маленькая команда</b></td><td><b>6 400 ₽ в месяц</b> (примерно $80)</td><td>год</td><td>до 10</td></tr>
+    <tr><td><b>Большая компания</b></td><td><b>640 ₽ за каждое устройство в месяц</b> (примерно $8)</td><td>год</td><td>сколько нужно</td></tr>
+  </table>
+  <p class="muted">Зарубежным компаниям выставляем счёт в долларах: $80 в месяц за маленькую команду,
+  $8 за каждое устройство — за большую.</p>
+</section>
+
+<section id="safe" aria-labelledby="h-safe">
+  <h2 id="h-safe">Безопасно ли это?</h2>
   <div class="cards">
-    <div class="card"><h3>Секрет хранится только в телефоне</h3><p>Ключ создаётся прямо на устройстве. Сервер его не знает.</p></div>
-    <div class="card"><h3>Код — на один раз</h3><p>Каждый код срабатывает один раз и живёт от 1 до 90 дней.</p></div>
-    <div class="card"><h3>Отключение — мгновенно</h3><p>Телефон потерян, человек ушёл — доступ закрыт сразу.</p></div>
-    <div class="card"><h3>Только рабочий список</h3><p>Открыт доступ лишь к тем системам, что разрешила компания. Не ко всему подряд.</p></div>
+    <div class="card"><h3>Ключ — только у тебя</h3><p>Секретный ключ хранится только на твоём телефоне. Мы его не видим и не храним.</p></div>
+    <div class="card"><h3>Код один раз</h3><p>Код активации срабатывает один раз. Второй раз он уже не работает.</p></div>
+    <div class="card"><h3>Забрать доступ — сразу</h3><p>Потерял телефон? Скажи нам — доступ закроется сразу же.</p></div>
+    <div class="card"><h3>Своё — да, чужое — нет</h3><p>Приложение открывает только твои устройства. Никаких «интернетов» поверх.</p></div>
   </div>
 </section>
 
-<section id="tariffs" aria-labelledby="h-tariffs">
-  <h2 id="h-tariffs">Цены</h2>
-  <p class="muted">В рублях платят компании и люди из России, в долларах — компании из других стран.
-  Цены не с потолка: мы посмотрели, сколько стоит такое у других сервисов, и поставили среднюю
-  цену рынка.</p>
-
-  <h3>Компании</h3>
-  <table class="tariffs">
-    <tr><th>Тариф</th><th>Цена</th><th>Срок</th><th>Устройств</th></tr>
-    <tr><td><b>Пилот</b></td><td>0 ₽ ($0)</td><td>14 дней</td><td>до 3</td></tr>
-    <tr><td><b>Офис</b></td><td><b>6 400 ₽/мес</b> (≈ $80)<br>или <b>76 800 ₽/год</b> (≈ $960)</td><td>год</td><td>до 10</td></tr>
-    <tr><td><b>Компания</b></td><td><b>640 ₽ за устройство в месяц</b> (≈ $8)<br>при оплате за год — 7 680 ₽/устройство (≈ $96)</td><td>год</td><td>без лимита</td></tr>
-  </table>
-  <p class="muted">Компаниям из других стран счёт в долларах: Офис — $80/мес ($960/год),
-  Компания — $8 за устройство в месяц.</p>
-
-  <h3>Для себя</h3>
-  <table class="tariffs">
-    <tr><th>Тариф</th><th>Цена</th><th>Срок</th><th>Устройств</th></tr>
-    <tr><td><b>Персональный</b></td><td><b>249 ₽/мес</b> (≈ $3)</td><td>месяц</td><td>1</td></tr>
-  </table>
-
-  <div class="note">
-    <p><b>Посоветуйте нас — получите долю.</b> Вы консультант? Рекомендуйте Med VPN клиентам
-    и получайте вознаграждение с годовых договоров
-    <span class="fill">[заполнить: размер]</span>.</p>
+<section id="honest" aria-labelledby="h-honest">
+  <h2 id="h-honest">Важно знать — честно</h2>
+  <div class="note warn">
+    <p>Это не «интернет без запретов». Мы <b>не помогаем обходить блокировки</b> сайтов и не
+    продаем «весь интернет». Сервис открывает доступ только к твоим собственным устройствам:
+    твоему компьютеру, твоему серверу, твоим рабочим программам. Поэтому это законно.</p>
   </div>
-</section>
-
-<section id="docs" aria-labelledby="h-docs">
-  <h2 id="h-docs">Правила и документы</h2>
-  <p>Прежде чем платить, вы прочтёте условия. Ссылки появятся здесь:</p>
-  <ul>
-    <li><b>Договор-оферта</b> — <span class="fill">[заполнить]</span>.</li>
-    <li><b>Как мы обращаемся с данными</b> — <span class="fill">[заполнить]</span>.</li>
-    <li><b>Как вернуть деньги</b> — <span class="fill">[заполнить]</span>.</li>
-    <li><b>Наши реквизиты (ИП)</b> — <span class="fill">[заполнить]</span>.</li>
-  </ul>
-</section>
-
-<section id="status-section" aria-labelledby="h-status">
-  <h2 id="h-status">Работает ли сервис</h2>
-  <p>Будет открытая страница: работает ли система и сколько компаний подключено.
-  Данных клиентов на ней не будет — только общие цифры.</p>
-  <p>Ссылка появится после запуска сервера: <code>/status</code> —
-  <span class="fill">[заполнить]</span>.</p>
 </section>
 
 <section id="contact" aria-labelledby="h-contact">
-  <h2 id="h-contact">Написать нам</h2>
+  <h2 id="h-contact">Связаться с нами</h2>
+  <p>Напиши — отвечаем в течение рабочего дня.</p>
   <ul>
-    <li>Бот в Telegram: <b>@MedVPNBot</b> — <span class="fill">[заполнить: ссылка]</span></li>
-    <li>Почта: <span class="fill">[заполнить]</span></li>
+    <li>Telegram: <b>@MedVPNBot</b> — <span class="fill">[заполнить ссылку]</span></li>
+    <li>Почта: <span class="fill">[заполнить адрес почты]</span></li>
     <li>Телефон: <span class="fill">[заполнить]</span></li>
   </ul>
-</section>
-
-<section id="legal" aria-labelledby="h-legal">
-  <h2 id="h-legal">Про закон</h2>
-  <p>Доступ сотрудников к системам их же компании — обычная рабочая услуга, разрешённая законом.
-  Для корпоративной модели регистрация в реестре «публичных VPN» не требуется.</p>
-  <div class="note warn">
-    <p>Мы не помогаем обходить блокировки и не продаём «интернет без границ» — это запрещено
-    законом (ст. 14.2 КоАП РФ). Сервис только для рабочих и личных ресурсов.</p>
-  </div>
 </section>
 
 </main>
 
 <footer>
-  <p><b>Med VPN</b> — открытый проект: <a href="https://github.com/tim-1207medov/medvpn-app">GitHub</a>.
-  Английская версия для других стран: <a href="https://tim-1207medov.github.io/medvpn-app/index-en.html">English</a>.</p>
-  <p class="muted">Сервис не обещает работу без перебоев. Долларовые цены примерные — считаем
-  по курсу на день оплаты.</p>
+  <p class="muted">Med VPN — доступ к своим устройствам. Цены в долларах — примерно, для зарубежных компаний.
+  Сервис не гарантирует бесперебойную работу.</p>
 </footer>
 
 </body>
