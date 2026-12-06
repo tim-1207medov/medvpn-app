@@ -173,7 +173,7 @@ def activate(data: ActivateIn):
     with LOCK, get_db() as db:
         row = db.execute(
             """
-            SELECT i.id AS invite_id, i.expires_at, i.used_by_device,
+            SELECT i.id AS invite_id, i.employee_id, i.expires_at, i.used_by_device,
                    c.id AS company_id, c.name AS company_name,
                    c.wg_public_key, c.endpoint, c.subnet, c.allowed_ips, c.dns
             FROM invites i
@@ -194,9 +194,11 @@ def activate(data: ActivateIn):
         for r in db.execute("SELECT address FROM devices WHERE company_id = ?", (row["company_id"],)):
             used.add(str(ipaddress.ip_address(r["address"].split("/")[0])))
         address = None
+        server_addr = str(list(net.hosts())[0])  # первый хост — адрес сервера, его не занимаем
         for ip in net.hosts():
-            if str(ip) not in used:
-                address = str(ip)
+            s = str(ip)
+            if s != server_addr and s not in used:
+                address = s
                 break
         if address is None:
             raise HTTPException(status_code=500, detail="В подсети компании закончились свободные адреса")
@@ -370,7 +372,7 @@ def admin_wgconf(company_id: int, x_admin_key: Optional[str] = Header(default=No
     for d in devices:
         lines += ["[Peer]", f"PublicKey = {d['public_key']}", f"AllowedIPs = {d['address']}/32", ""]
     return PlainTextResponse("\n".join(lines), media_type="text/plain",
-                             headers={"Content-Disposition": f"attachment; filename=wg0-{c['name']}.conf"})
+                             headers={"Content-Disposition": f"attachment; filename=wg0-{int(c['id'])}.conf"})
 
 
 # ---------------------------------------------------------------- панель ---
