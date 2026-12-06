@@ -577,7 +577,7 @@ public class MainActivity extends Activity {
                     privBytes[0] &= (byte) 248;
                     privBytes[31] &= (byte) 127;
                     privBytes[31] |= (byte) 64;
-                    KeyPair kp = new KeyPair(new Key(privBytes));
+                    KeyPair kp = new KeyPair(Key.fromBytes(privBytes));
                     JSONObject body = new JSONObject();
                     body.put("code", fCode);
                     body.put("device_name", fDevice);
