@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     private static final String PREFS = "medvpn";
     private static final String KEY_PROFILES = "profiles";
     private static final String KEY_SELECTED = "selected";
+    private static final String KEY_CONFIG = "config";
+    private static final String KEY_TAB = "active_tab";
     private static final String KEY_SERVER = "server_url";
     private static final String TUNNEL_NAME = "medvpn";
     private static final String DEFAULT_SERVER = "https://REPLACE-WITH-YOUR-API-HOST";
@@ -59,20 +61,27 @@ public class MainActivity extends Activity {
 
     private GoBackend backend;
     private TextView status;
+    private Button connectBtn;
+    private Button disconnectBtn;
+    private Button tabPersonal;
+    private Button tabCompany;
+    private LinearLayout panelPersonal;
+    private LinearLayout panelCompany;
+    private LinearLayout companyListWrap;
+    private LinearLayout companyFormWrap;
     private LinearLayout profileList;
-    private LinearLayout setupPanel;
-    private LinearLayout mainPanel;
     private LinearLayout manualPanel;
+    private EditText configBox;
     private EditText serverBox;
     private EditText codeBox;
     private EditText deviceNameBox;
     private EditText manualBox;
     private TextView setupMsg;
-    private Button connectBtn;
-    private Button disconnectBtn;
     private boolean pendingConnect = false;
     private boolean manualVisible = false;
+    private boolean addMode = false;
     private int selected = 0;
+    private int activeTab = 0;
 
     private final List<JSONObject> profiles = new ArrayList<>();
 
@@ -99,8 +108,21 @@ public class MainActivity extends Activity {
         backend = new GoBackend(this);
         setContentView(buildUi());
         loadProfiles();
+        activeTab = prefs().getInt(KEY_TAB, 0);
+        String saved = prefs().getString(KEY_CONFIG, "");
+        if (!saved.isEmpty()) {
+            configBox.setText(saved);
+        }
         render();
         updateStatus();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (configBox != null) {
+            prefs().edit().putString(KEY_CONFIG, configBox.getText().toString().trim()).apply();
+        }
     }
 
     // ================================================================ UI ====
@@ -112,41 +134,54 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(26);
-        root.setPadding(pad, dp(44), pad, pad);
+        int pad = dp(22);
+        root.setPadding(pad, dp(36), pad, pad);
         scroll.addView(root);
 
-        mainPanel = new LinearLayout(this);
-        mainPanel.setOrientation(LinearLayout.VERTICAL);
-        root.addView(mainPanel);
-
-        setupPanel = new LinearLayout(this);
-        setupPanel.setOrientation(LinearLayout.VERTICAL);
-        root.addView(setupPanel);
-
-        buildMainPanel(mainPanel);
-        buildSetupPanel(setupPanel);
-        return scroll;
-    }
-
-    private void buildMainPanel(LinearLayout root) {
         TextView title = new TextView(this);
         title.setText("🍯 Med VPN");
-        title.setTextSize(38);
+        title.setTextSize(34);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(COLOR_HONEY);
         title.setGravity(Gravity.CENTER);
         root.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Корпоративный доступ к системам компании.");
-        subtitle.setTextSize(14);
-        subtitle.setTextColor(COLOR_MUTED);
-        subtitle.setGravity(Gravity.CENTER);
-        root.addView(subtitle, add(0, 12, 0, 0));
+        root.addView(spacer(18));
 
-        root.addView(spacer(28));
+        // ---- вкладки ----
+        LinearLayout tabRow = new LinearLayout(this);
+        tabRow.setOrientation(LinearLayout.HORIZONTAL);
+        tabPersonal = makeTab("🏠  Для тебя");
+        tabPersonal.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                activeTab = 0;
+                prefs().edit().putInt(KEY_TAB, 0).apply();
+                render();
+            }
+        });
+        tabCompany = makeTab("🏢  Для компаний");
+        tabCompany.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                activeTab = 1;
+                prefs().edit().putInt(KEY_TAB, 1).apply();
+                render();
+            }
+        });
+        LinearLayout.LayoutParams tp1 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        tp1.setMargins(0, 0, dp(5), 0);
+        LinearLayout.LayoutParams tp2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        tp2.setMargins(dp(5), 0, 0, 0);
+        tabPersonal.setLayoutParams(tp1);
+        tabCompany.setLayoutParams(tp2);
+        tabRow.addView(tabPersonal);
+        tabRow.addView(tabCompany);
+        root.addView(tabRow);
 
+        root.addView(spacer(22));
+
+        // ---- статус и кнопки подключения (общие) ----
         LinearLayout statusCard = new LinearLayout(this);
         statusCard.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable cardBg = new GradientDrawable();
@@ -160,30 +195,18 @@ public class MainActivity extends Activity {
         status.setTypeface(Typeface.DEFAULT_BOLD);
         status.setTextColor(COLOR_TEXT);
         status.setGravity(Gravity.CENTER);
-        int spad = dp(24);
+        int spad = dp(20);
         statusCard.setPadding(spad, spad, spad, spad);
         statusCard.addView(status, new LinearLayout.LayoutParams(-1, -2));
         root.addView(statusCard);
 
-        root.addView(spacer(22));
-
-        TextView profLabel = new TextView(this);
-        profLabel.setText("Подключение");
-        profLabel.setTextSize(13);
-        profLabel.setTextColor(COLOR_MUTED);
-        root.addView(profLabel, add(0, 0, 0, 8));
-
-        profileList = new LinearLayout(this);
-        profileList.setOrientation(LinearLayout.VERTICAL);
-        root.addView(profileList);
-
-        root.addView(spacer(12));
+        root.addView(spacer(20));
 
         connectBtn = makePrimary("🍯  Подключить");
         connectBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                connectSelected();
+                onConnect();
             }
         });
         root.addView(connectBtn);
@@ -197,7 +220,88 @@ public class MainActivity extends Activity {
         });
         root.addView(disconnectBtn);
 
-        root.addView(spacer(22));
+        root.addView(spacer(20));
+
+        // ---- вкладка "Для тебя" ----
+        panelPersonal = new LinearLayout(this);
+        panelPersonal.setOrientation(LinearLayout.VERTICAL);
+        root.addView(panelPersonal);
+        buildPersonalPanel(panelPersonal);
+
+        // ---- вкладка "Для компаний" ----
+        panelCompany = new LinearLayout(this);
+        panelCompany.setOrientation(LinearLayout.VERTICAL);
+        root.addView(panelCompany);
+
+        companyListWrap = new LinearLayout(this);
+        companyListWrap.setOrientation(LinearLayout.VERTICAL);
+        panelCompany.addView(companyListWrap);
+        buildCompanyList(companyListWrap);
+
+        companyFormWrap = new LinearLayout(this);
+        companyFormWrap.setOrientation(LinearLayout.VERTICAL);
+        panelCompany.addView(companyFormWrap);
+        buildCompanyForm(companyFormWrap);
+
+        root.addView(spacer(28));
+
+        TextView footer = new TextView(this);
+        footer.setText("При первом подключении Android спросит разрешение\nна VPN — нажми «ОК». Движок: WireGuard (wireguard-go).");
+        footer.setTextSize(12);
+        footer.setTextColor(COLOR_MUTED);
+        footer.setGravity(Gravity.CENTER);
+        root.addView(footer);
+
+        return scroll;
+    }
+
+    private void buildPersonalPanel(LinearLayout root) {
+        TextView label = new TextView(this);
+        label.setText("Ключ доступа (конфигурация WireGuard)");
+        label.setTextSize(13);
+        label.setTextColor(COLOR_MUTED);
+        root.addView(label, add(0, 0, 0, 8));
+
+        configBox = new EditText(this);
+        configBox.setHint("Вставь сюда ключ из бота\n(текст конфигурации WireGuard)");
+        configBox.setHintTextColor(COLOR_MUTED);
+        configBox.setTextSize(14);
+        configBox.setTextColor(COLOR_TEXT);
+        configBox.setMinLines(8);
+        configBox.setGravity(Gravity.TOP);
+        GradientDrawable boxBg = new GradientDrawable();
+        boxBg.setColor(COLOR_CARD);
+        boxBg.setCornerRadius(dp(20));
+        boxBg.setStroke(dp(1), COLOR_STROKE);
+        int bpad = dp(18);
+        configBox.setBackground(boxBg);
+        configBox.setPadding(bpad, bpad, bpad, bpad);
+        root.addView(configBox);
+
+        root.addView(spacer(12));
+
+        Button pasteBtn = makePill("📋 Вставить из буфера");
+        pasteBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pasteToBox();
+            }
+        });
+        root.addView(pasteBtn, new LinearLayout.LayoutParams(-1, dp(44)));
+    }
+
+    private void buildCompanyList(LinearLayout root) {
+        TextView label = new TextView(this);
+        label.setText("Подключения к компаниям");
+        label.setTextSize(13);
+        label.setTextColor(COLOR_MUTED);
+        root.addView(label, add(0, 0, 0, 8));
+
+        profileList = new LinearLayout(this);
+        profileList.setOrientation(LinearLayout.VERTICAL);
+        root.addView(profileList);
+
+        root.addView(spacer(8));
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -206,7 +310,8 @@ public class MainActivity extends Activity {
         addBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                renderSetup();
+                addMode = true;
+                render();
             }
         });
         Button delBtn = makePill("🗑 Удалить");
@@ -226,34 +331,15 @@ public class MainActivity extends Activity {
         row.addView(addBtn);
         row.addView(delBtn);
         root.addView(row);
-
-        root.addView(spacer(30));
-
-        TextView footer = new TextView(this);
-        footer.setText("Подключение выдаёт администратор твоей компании\nпо одноразовому коду приглашения. Приватный ключ\nгенерируется на устройстве и не покидает его.\nДвижок: WireGuard (wireguard-go).");
-        footer.setTextSize(12);
-        footer.setTextColor(COLOR_MUTED);
-        footer.setGravity(Gravity.CENTER);
-        root.addView(footer);
     }
 
-    private void buildSetupPanel(LinearLayout root) {
-        TextView title = new TextView(this);
-        title.setText("🍯 Med VPN");
-        title.setTextSize(38);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(COLOR_HONEY);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title, new LinearLayout.LayoutParams(-1, -2));
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Подключение к компании.\nЗапроси одноразовый код у своего администратора.");
-        subtitle.setTextSize(14);
-        subtitle.setTextColor(COLOR_MUTED);
-        subtitle.setGravity(Gravity.CENTER);
-        root.addView(subtitle, add(0, 12, 0, 0));
-
-        root.addView(spacer(28));
+    private void buildCompanyForm(LinearLayout root) {
+        TextView label = new TextView(this);
+        label.setText("Подключение к компании.\nЗапроси одноразовый код у своего администратора.");
+        label.setTextSize(13);
+        label.setTextColor(COLOR_MUTED);
+        label.setGravity(Gravity.CENTER);
+        root.addView(label, add(0, 0, 0, 12));
 
         serverBox = new EditText(this);
         serverBox.setHint("Адрес сервера Med VPN");
@@ -261,27 +347,20 @@ public class MainActivity extends Activity {
         serverBox.setTextSize(14);
         serverBox.setTextColor(COLOR_TEXT);
         serverBox.setText(prefs().getString(KEY_SERVER, DEFAULT_SERVER));
-        GradientDrawable boxBg = new GradientDrawable();
-        boxBg.setColor(COLOR_CARD);
-        boxBg.setCornerRadius(dp(20));
-        boxBg.setStroke(dp(1), COLOR_STROKE);
-        int bpad = dp(18);
-        serverBox.setBackground(boxBg);
-        serverBox.setPadding(bpad, bpad, bpad, bpad);
+        styleBox(serverBox);
         root.addView(serverBox);
 
-        root.addView(spacer(12));
+        root.addView(spacer(10));
 
         codeBox = new EditText(this);
         codeBox.setHint("Код приглашения, например MED-4F2A-91BX");
         codeBox.setHintTextColor(COLOR_MUTED);
         codeBox.setTextSize(18);
         codeBox.setTextColor(COLOR_TEXT);
-        codeBox.setBackground(boxBg);
-        codeBox.setPadding(bpad, bpad, bpad, bpad);
+        styleBox(codeBox);
         root.addView(codeBox);
 
-        root.addView(spacer(12));
+        root.addView(spacer(10));
 
         deviceNameBox = new EditText(this);
         String model = Build.MODEL == null ? "" : Build.MODEL;
@@ -290,11 +369,10 @@ public class MainActivity extends Activity {
         deviceNameBox.setHintTextColor(COLOR_MUTED);
         deviceNameBox.setTextSize(14);
         deviceNameBox.setTextColor(COLOR_TEXT);
-        deviceNameBox.setBackground(boxBg);
-        deviceNameBox.setPadding(bpad, bpad, bpad, bpad);
+        styleBox(deviceNameBox);
         root.addView(deviceNameBox);
 
-        root.addView(spacer(24));
+        root.addView(spacer(18));
 
         Button activateBtn = makePrimary("🍯  Активировать");
         activateBtn.setOnClickListener(new View.OnClickListener() {
@@ -309,9 +387,21 @@ public class MainActivity extends Activity {
         setupMsg.setTextSize(13);
         setupMsg.setTextColor(COLOR_MUTED);
         setupMsg.setGravity(Gravity.CENTER);
-        root.addView(setupMsg, add(0, 12, 0, 0));
+        root.addView(setupMsg, add(0, 10, 0, 0));
 
-        root.addView(spacer(24));
+        root.addView(spacer(14));
+
+        Button cancelBtn = makeSecondary("←  Вернуться к списку");
+        cancelBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addMode = false;
+                render();
+            }
+        });
+        root.addView(cancelBtn);
+
+        root.addView(spacer(8));
 
         Button manualToggle = makeSecondary("⚙️  Настроить вручную (для админа)");
         manualToggle.setOnClickListener(new View.OnClickListener() {
@@ -326,7 +416,7 @@ public class MainActivity extends Activity {
         manualPanel = new LinearLayout(this);
         manualPanel.setOrientation(LinearLayout.VERTICAL);
         manualPanel.setVisibility(View.GONE);
-        root.addView(manualPanel, add(0, 16, 0, 0));
+        root.addView(manualPanel, add(0, 12, 0, 0));
 
         manualBox = new EditText(this);
         manualBox.setHint("Вставь конфигурацию WireGuard целиком\n(только для администраторов)");
@@ -335,11 +425,10 @@ public class MainActivity extends Activity {
         manualBox.setTextColor(COLOR_TEXT);
         manualBox.setMinLines(8);
         manualBox.setGravity(Gravity.TOP);
-        manualBox.setBackground(boxBg);
-        manualBox.setPadding(bpad, bpad, bpad, bpad);
+        styleBox(manualBox);
         manualPanel.addView(manualBox);
 
-        manualPanel.addView(spacer(12));
+        manualPanel.addView(spacer(10));
 
         Button pasteBtn = makePill("📋 Вставить из буфера");
         pasteBtn.setOnClickListener(new View.OnClickListener() {
@@ -348,8 +437,7 @@ public class MainActivity extends Activity {
                 pasteToManual();
             }
         });
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, dp(44));
-        pasteBtn.setLayoutParams(pp);
+        pasteBtn.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(44)));
         manualPanel.addView(pasteBtn);
 
         manualPanel.addView(spacer(8));
@@ -364,7 +452,39 @@ public class MainActivity extends Activity {
         manualPanel.addView(saveManualBtn);
     }
 
-    // ==================================================== утилиты UI ========
+    private void styleBox(EditText box) {
+        GradientDrawable boxBg = new GradientDrawable();
+        boxBg.setColor(COLOR_CARD);
+        boxBg.setCornerRadius(dp(20));
+        boxBg.setStroke(dp(1), COLOR_STROKE);
+        int bpad = dp(18);
+        box.setBackground(boxBg);
+        box.setPadding(bpad, bpad, bpad, bpad);
+    }
+
+    private Button makeTab(String label) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setTextSize(14);
+        b.setAllCaps(false);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(COLOR_CARD);
+        bg.setCornerRadius(dp(24));
+        bg.setStroke(dp(1), COLOR_STROKE);
+        b.setBackground(bg);
+        b.setTextColor(COLOR_MUTED);
+        return b;
+    }
+
+    private void styleTab(Button b, boolean active) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(active ? COLOR_HONEY : COLOR_CARD);
+        bg.setCornerRadius(dp(24));
+        bg.setStroke(dp(1), COLOR_STROKE);
+        b.setBackground(bg);
+        b.setTextColor(active ? COLOR_HONEY_TEXT : COLOR_MUTED);
+        b.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+    }
 
     private View spacer(int h) {
         View v = new View(this);
@@ -391,7 +511,7 @@ public class MainActivity extends Activity {
         bg.setCornerRadius(dp(30));
         b.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(60));
-        lp.setMargins(0, 0, 0, dp(14));
+        lp.setMargins(0, 0, 0, dp(12));
         b.setLayoutParams(lp);
         return b;
     }
@@ -407,7 +527,7 @@ public class MainActivity extends Activity {
         bg.setCornerRadius(dp(28));
         bg.setStroke(dp(1), COLOR_STROKE);
         b.setBackground(bg);
-        b.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(52)));
+        b.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(50)));
         return b;
     }
 
@@ -429,7 +549,7 @@ public class MainActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    // ==================================================== профили ===========
+    // ==================================================== состояния ========
 
     private SharedPreferences prefs() {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -466,21 +586,19 @@ public class MainActivity extends Activity {
     }
 
     private void render() {
+        boolean personal = activeTab == 0;
+        panelPersonal.setVisibility(personal ? View.VISIBLE : View.GONE);
+        panelCompany.setVisibility(personal ? View.GONE : View.VISIBLE);
+        styleTab(tabPersonal, personal);
+        styleTab(tabCompany, !personal);
+
         boolean has = !profiles.isEmpty();
-        mainPanel.setVisibility(has ? View.VISIBLE : View.GONE);
-        setupPanel.setVisibility(has ? View.GONE : View.VISIBLE);
-        if (has) {
+        companyListWrap.setVisibility(!personal && has && !addMode ? View.VISIBLE : View.GONE);
+        companyFormWrap.setVisibility(!personal && (!has || addMode) ? View.VISIBLE : View.GONE);
+        if (!personal && has) {
             rebuildProfileList();
         }
-    }
-
-    private void renderSetup() {
-        mainPanel.setVisibility(View.GONE);
-        setupPanel.setVisibility(View.VISIBLE);
-        if (setupMsg != null) {
-            setupMsg.setTextColor(COLOR_MUTED);
-            setupMsg.setText("");
-        }
+        updateStatus();
     }
 
     private void rebuildProfileList() {
@@ -493,7 +611,8 @@ public class MainActivity extends Activity {
             JSONObject p = profiles.get(i);
             String name;
             try {
-                name = p.getString("company") + (p.optString("device", "").isEmpty() ? "" : " · " + p.optString("device"));
+                name = p.getString("company")
+                        + (p.optString("device", "").isEmpty() ? "" : " · " + p.optString("device"));
             } catch (Exception e) {
                 name = "Профиль " + (i + 1);
             }
@@ -515,7 +634,6 @@ public class MainActivity extends Activity {
                     selected = idx;
                     prefs().edit().putInt(KEY_SELECTED, idx).apply();
                     rebuildProfileList();
-                    updateStatus();
                 }
             });
             profileList.addView(pill);
@@ -540,7 +658,43 @@ public class MainActivity extends Activity {
         toast("Профиль удалён");
     }
 
-    // ==================================================== активация =========
+    // ==================================================== вставка ==========
+
+    private void pasteToBox() {
+        String clip = clipboardText();
+        if (clip == null) {
+            toast("Буфер обмена пуст");
+            return;
+        }
+        configBox.setText(clip);
+        prefs().edit().putString(KEY_CONFIG, clip).apply();
+        toast("Ключ вставлен 🍯");
+    }
+
+    private void pasteToManual() {
+        String clip = clipboardText();
+        if (clip == null) {
+            toast("Буфер обмена пуст");
+            return;
+        }
+        manualBox.setText(clip);
+        toast("Вставлено 🍯");
+    }
+
+    private String clipboardText() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (cm == null || cm.getPrimaryClip() == null || cm.getPrimaryClip().getItemCount() == 0) {
+            return null;
+        }
+        ClipData.Item item = cm.getPrimaryClip().getItemAt(0);
+        CharSequence clip = item.coerceToText(this);
+        if (clip == null || clip.length() == 0) {
+            return null;
+        }
+        return clip.toString();
+    }
+
+    // ==================================================== активация ========
 
     private void onActivate() {
         String server = serverBox.getText().toString().trim();
@@ -570,7 +724,6 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 try {
-                    // Генерация приватного ключа: 32 случайных байта, нормализация по RFC 7748
                     byte[] privBytes = new byte[32];
                     java.security.SecureRandom random = new java.security.SecureRandom();
                     random.nextBytes(privBytes);
@@ -578,6 +731,7 @@ public class MainActivity extends Activity {
                     privBytes[31] &= (byte) 127;
                     privBytes[31] |= (byte) 64;
                     KeyPair kp = new KeyPair(Key.fromBytes(privBytes));
+
                     JSONObject body = new JSONObject();
                     body.put("code", fCode);
                     body.put("device_name", fDevice);
@@ -601,7 +755,6 @@ public class MainActivity extends Activity {
                     sb.append("PersistentKeepalive = 25\n");
                     final String cfg = sb.toString();
 
-                    // Проверка, что конфиг валиден, до сохранения профиля
                     try {
                         Config.parse(new java.io.BufferedReader(new java.io.StringReader(cfg)));
                     } catch (Exception e) {
@@ -620,7 +773,9 @@ public class MainActivity extends Activity {
                                 p.put("created", System.currentTimeMillis());
                                 profiles.add(p);
                                 selected = profiles.size() - 1;
+                                addMode = false;
                                 saveProfiles();
+                                codeBox.setText("");
                                 render();
                                 toast("Компания добавлена 🍯");
                             } catch (Exception e) {
@@ -688,23 +843,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ============================================= ручная настройка ========
-
-    private void pasteToManual() {
-        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        if (cm == null || cm.getPrimaryClip() == null || cm.getPrimaryClip().getItemCount() == 0) {
-            toast("Буфер обмена пуст");
-            return;
-        }
-        ClipData.Item item = cm.getPrimaryClip().getItemAt(0);
-        CharSequence clip = item.coerceToText(this);
-        if (clip == null || clip.length() == 0) {
-            toast("Буфер обмена пуст");
-            return;
-        }
-        manualBox.setText(clip.toString());
-        toast("Вставлено 🍯");
-    }
+    // ============================================= ручной профиль ==========
 
     private void saveManualProfile() {
         String text = manualBox.getText().toString().trim();
@@ -731,6 +870,7 @@ public class MainActivity extends Activity {
         }
         profiles.add(p);
         selected = profiles.size() - 1;
+        addMode = false;
         saveProfiles();
         render();
         toast("Профиль сохранён 🍯");
@@ -738,22 +878,33 @@ public class MainActivity extends Activity {
 
     // ============================================= подключение =============
 
-    private void connectSelected() {
-        if (profiles.isEmpty()) {
-            return;
-        }
-        final JSONObject p = profiles.get(selected);
+    private void onConnect() {
         final String text;
-        try {
-            text = p.getString("config");
-        } catch (Exception e) {
-            toast("Профиль повреждён");
-            return;
+        if (activeTab == 0) {
+            String t = configBox.getText().toString().trim();
+            if (t.isEmpty()) {
+                toast("Вставь ключ из бота 🍯");
+                return;
+            }
+            text = t;
+            prefs().edit().putString(KEY_CONFIG, t).apply();
+        } else {
+            if (profiles.isEmpty()) {
+                return;
+            }
+            try {
+                text = profiles.get(selected).getString("config");
+            } catch (Exception e) {
+                toast("Профиль повреждён");
+                return;
+            }
         }
         try {
             Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
         } catch (Exception e) {
-            toast("Конфиг в профиле некорректен:\n" + e.getMessage());
+            toast(activeTab == 0
+                    ? "Ключ не похож на конфигурацию WireGuard:\n" + e.getMessage()
+                    : "Конфиг в профиле некорректен:\n" + e.getMessage());
             return;
         }
         Intent consent = VpnService.prepare(this);
@@ -828,7 +979,7 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_VPN_PERMISSION) {
             pendingConnect = false;
             if (resultCode == RESULT_OK) {
-                connectSelected();
+                onConnect();
             } else {
                 toast("Без разрешения системы VPN не заработает");
             }
