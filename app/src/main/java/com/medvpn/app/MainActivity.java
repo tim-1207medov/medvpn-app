@@ -1,4 +1,4 @@
-  package com.medvpn.app;
+package com.medvpn.app;
 
 import android.app.Activity;
 import android.content.ClipData;
