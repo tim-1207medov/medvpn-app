@@ -22,10 +22,6 @@ import com.wireguard.android.backend.GoBackend;
 import com.wireguard.android.backend.Tunnel;
 import com.wireguard.config.Config;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.StringReader;
-
 public class MainActivity extends Activity {
 
     private static final int REQ_VPN_PERMISSION = 7;
@@ -34,11 +30,14 @@ public class MainActivity extends Activity {
     private static final String KEY_CONFIG = "config";
     private static final String TUNNEL_NAME = "medvpn";
 
-    private static final int COLOR_TEXT = 0xFF222222;
-    private static final int COLOR_MUTED = 0xFF666666;
-    private static final int COLOR_ACCENT = 0xFF2E7D32;
-    private static final int COLOR_GRAY = 0xFFEEEEEE;
-    private static final int COLOR_BORDER = 0xFFDDDDDD;
+    private static final int COLOR_BG = 0xFF241608;
+    private static final int COLOR_CARD = 0xFF34210C;
+    private static final int COLOR_STROKE = 0xFF5A3D16;
+    private static final int COLOR_TEXT = 0xFFFFE9BF;
+    private static final int COLOR_MUTED = 0xFFB08D5A;
+    private static final int COLOR_HONEY = 0xFFF7B32B;
+    private static final int COLOR_HONEY_TEXT = 0xFF2B1B06;
+    private static final int COLOR_OK = 0xFF7CE38B;
 
     private GoBackend backend;
     private TextView status;
@@ -78,42 +77,71 @@ public class MainActivity extends Activity {
 
     private View buildUi() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(0xFFFFFFFF);
+        scroll.setBackgroundColor(COLOR_BG);
         scroll.setFillViewport(true);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(20);
-        root.setPadding(pad, dp(24), pad, pad);
+        int pad = dp(26);
+        root.setPadding(pad, dp(44), pad, pad);
         scroll.addView(root);
 
         TextView title = new TextView(this);
-        title.setText("Med VPN");
-        title.setTextSize(26);
+        title.setText("🍯 Med VPN");
+        title.setTextSize(38);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(COLOR_TEXT);
-        root.addView(title, params(0, 0, 0, 6));
+        title.setTextColor(COLOR_HONEY);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Личный VPN на движке WireGuard.\nВставь ключ от бота — и в путь.");
+        subtitle.setTextSize(14);
+        subtitle.setTextColor(COLOR_MUTED);
+        subtitle.setGravity(Gravity.CENTER);
+        root.addView(subtitle, add(0, 12, 0, 0));
+
+        root.addView(spacer(28));
+
+        LinearLayout statusCard = new LinearLayout(this);
+        statusCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(COLOR_CARD);
+        cardBg.setCornerRadius(dp(24));
+        statusCard.setBackground(cardBg);
+        statusCard.setGravity(Gravity.CENTER);
         status = new TextView(this);
-        status.setText("Отключено");
-        status.setTextSize(15);
-        status.setTextColor(COLOR_MUTED);
-        root.addView(status, params(0, 0, 0, 14));
+        status.setText("⚪ Отключено");
+        status.setTextSize(22);
+        status.setTypeface(Typeface.DEFAULT_BOLD);
+        status.setTextColor(COLOR_TEXT);
+        status.setGravity(Gravity.CENTER);
+        int spad = dp(24);
+        statusCard.setPadding(spad, spad, spad, spad);
+        statusCard.addView(status, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(statusCard);
+
+        root.addView(spacer(26));
 
         configBox = new EditText(this);
-        configBox.setHint("Ключ из бота (конфигурация WireGuard)");
+        configBox.setHint("Вставь сюда ключ из бота\n(текст конфигурации WireGuard)");
+        configBox.setHintTextColor(COLOR_MUTED);
         configBox.setTextSize(14);
         configBox.setTextColor(COLOR_TEXT);
-        configBox.setMinLines(6);
+        configBox.setMinLines(8);
         configBox.setGravity(Gravity.TOP);
         GradientDrawable boxBg = new GradientDrawable();
-        boxBg.setColor(0xFFF7F7F7);
-        boxBg.setCornerRadius(dp(8));
-        boxBg.setStroke(dp(1), COLOR_BORDER);
+        boxBg.setColor(COLOR_CARD);
+        boxBg.setCornerRadius(dp(20));
+        boxBg.setStroke(dp(1), COLOR_STROKE);
         configBox.setBackground(boxBg);
-        root.addView(configBox, params(0, 0, 0, 16));
+        int bpad = dp(18);
+        configBox.setPadding(bpad, bpad, bpad, bpad);
+        root.addView(configBox);
 
-        connectBtn = flatButton("Подключить", COLOR_ACCENT, 0xFFFFFFFF);
+        root.addView(spacer(24));
+
+        connectBtn = makePrimary("🍯  Подключить");
         connectBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -122,7 +150,7 @@ public class MainActivity extends Activity {
         });
         root.addView(connectBtn);
 
-        disconnectBtn = flatButton("Отключить", COLOR_GRAY, COLOR_TEXT);
+        disconnectBtn = makeSecondary("🚫  Отключить");
         disconnectBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -131,20 +159,19 @@ public class MainActivity extends Activity {
         });
         root.addView(disconnectBtn);
 
+        root.addView(spacer(22));
+
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(6), 0, 0);
 
-        Button pasteBtn = textButton("Из буфера");
+        Button pasteBtn = makePill("📋 Вставить");
         pasteBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 pasteFromClipboard();
             }
         });
-        row.addView(pasteBtn, rowParams());
-
-        Button importBtn = textButton("Файл");
+        Button importBtn = makePill("📂 Файл");
         importBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -154,67 +181,95 @@ public class MainActivity extends Activity {
                 startActivityForResult(pick, REQ_PICK_FILE);
             }
         });
-        row.addView(importBtn, rowParams());
-
-        Button saveBtn = textButton("Сохранить");
+        Button saveBtn = makePill("💾 Сохранить");
         saveBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 saveConfig();
             }
         });
-        row.addView(saveBtn, rowParams());
 
+        LinearLayout.LayoutParams p1 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        p1.setMargins(0, 0, dp(5), 0);
+        LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        p2.setMargins(dp(5), 0, dp(5), 0);
+        LinearLayout.LayoutParams p3 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        p3.setMargins(dp(5), 0, 0, 0);
+        pasteBtn.setLayoutParams(p1);
+        importBtn.setLayoutParams(p2);
+        saveBtn.setLayoutParams(p3);
+        row.addView(pasteBtn);
+        row.addView(importBtn);
+        row.addView(saveBtn);
         root.addView(row);
 
+        root.addView(spacer(30));
+
         TextView footer = new TextView(this);
-        footer.setText("Первое подключение: Android спросит разрешение на VPN — подтвердите.");
+        footer.setText("При первом подключении Android спросит разрешение\nна VPN — нажми «ОК». Движок: WireGuard (wireguard-go).");
         footer.setTextSize(12);
         footer.setTextColor(COLOR_MUTED);
-        root.addView(footer, params(0, dp(18), 0, 0));
+        footer.setGravity(Gravity.CENTER);
+        root.addView(footer);
 
         return scroll;
     }
 
-    private LinearLayout.LayoutParams params(int l, int t, int r, int b) {
+    private View spacer(int h) {
+        View v = new View(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(h));
+        v.setLayoutParams(lp);
+        return v;
+    }
+
+    private LinearLayout.LayoutParams add(int l, int t, int r, int b) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(dp(l), dp(t), dp(r), dp(b));
         return lp;
     }
 
-    private LinearLayout.LayoutParams rowParams() {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(44));
-        lp.weight = 1;
-        lp.setMargins(dp(4), 0, dp(4), 0);
-        return lp;
-    }
-
-    private Button flatButton(String label, int color, int textColor) {
+    private Button makePrimary(String label) {
         Button b = new Button(this);
         b.setText(label);
-        b.setTextSize(16);
+        b.setTextSize(17);
         b.setAllCaps(false);
-        b.setTextColor(textColor);
+        b.setTextColor(COLOR_HONEY_TEXT);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(color);
-        bg.setCornerRadius(dp(8));
+        bg.setColor(COLOR_HONEY);
+        bg.setCornerRadius(dp(30));
         b.setBackground(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
-        lp.setMargins(0, dp(8), 0, 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(60));
+        lp.setMargins(0, 0, 0, dp(14));
         b.setLayoutParams(lp);
         return b;
     }
 
-    private Button textButton(String label) {
+    private Button makeSecondary(String label) {
         Button b = new Button(this);
         b.setText(label);
-        b.setTextSize(14);
+        b.setTextSize(15);
         b.setAllCaps(false);
         b.setTextColor(COLOR_TEXT);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFFFFFFFF);
-        bg.setCornerRadius(dp(8));
-        bg.setStroke(dp(1), COLOR_BORDER);
+        bg.setColor(0x00000000);
+        bg.setCornerRadius(dp(28));
+        bg.setStroke(dp(1), COLOR_STROKE);
+        b.setBackground(bg);
+        b.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(52)));
+        return b;
+    }
+
+    private Button makePill(String label) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        b.setTextColor(COLOR_TEXT);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(COLOR_CARD);
+        bg.setCornerRadius(dp(24));
+        bg.setStroke(dp(1), COLOR_STROKE);
         b.setBackground(bg);
         return b;
     }
@@ -236,27 +291,27 @@ public class MainActivity extends Activity {
             return;
         }
         configBox.setText(clip.toString());
-        toast("Ключ вставлен");
+        toast("Ключ вставлен 🍯");
     }
 
     private void saveConfig() {
         String text = configBox.getText().toString().trim();
         if (text.isEmpty()) {
-            toast("Сначала вставьте ключ");
+            toast("Сначала вставь ключ");
             return;
         }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_CONFIG, text).apply();
-        toast("Ключ сохранён");
+        toast("Ключ сохранён 💾");
     }
 
     private void onConnect() {
         final String text = configBox.getText().toString().trim();
         if (text.isEmpty()) {
-            toast("Вставьте ключ из бота");
+            toast("Вставь ключ из бота 🍯");
             return;
         }
         try {
-            Config.parse(new BufferedReader(new StringReader(text)));
+            Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
         } catch (Exception e) {
             toast("Ключ не похож на конфигурацию WireGuard:\n" + e.getMessage());
             return;
@@ -271,12 +326,12 @@ public class MainActivity extends Activity {
     }
 
     private void doConnect(final String text) {
-        status.setText("Подключаемся…");
+        status.setText("🟡 Подключаемся...");
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    Config config = Config.parse(new BufferedReader(new StringReader(text)));
+                    Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
                     backend.setState(tunnel, Tunnel.State.UP, config);
                     getSharedPreferences(PREFS, MODE_PRIVATE)
                             .edit().putString(KEY_CONFIG, text).apply();
@@ -284,7 +339,7 @@ public class MainActivity extends Activity {
                         @Override
                         public void run() {
                             updateStatus();
-                            toast("Подключено");
+                            toast("Подключено! 🍯");
                         }
                     });
                 } catch (Exception e) {
@@ -292,7 +347,8 @@ public class MainActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            status.setText("Ошибка подключения");
+                            updateStatus();
+                            status.setText("🔴 Ошибка подключения");
                             toast("Не удалось подключиться:\n" + msg);
                         }
                     });
@@ -317,10 +373,10 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             up = false;
         }
-        status.setText(up ? "Подключено" : "Отключено");
-        status.setTextColor(up ? COLOR_ACCENT : COLOR_MUTED);
+        status.setText(up ? "🟢 Подключено" : "⚪ Отключено");
+        status.setTextColor(up ? COLOR_OK : COLOR_TEXT);
         connectBtn.setEnabled(!up);
-        connectBtn.setAlpha(up ? 0.5f : 1f);
+        connectBtn.setAlpha(up ? 0.4f : 1f);
         disconnectBtn.setEnabled(up);
         disconnectBtn.setAlpha(up ? 1f : 0.4f);
     }
@@ -341,7 +397,7 @@ public class MainActivity extends Activity {
             }
         } else if (requestCode == REQ_PICK_FILE && resultCode == RESULT_OK && data != null) {
             try {
-                InputStream in = getContentResolver().openInputStream(data.getData());
+                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
                 byte[] buf = new byte[4096];
                 int n;
@@ -350,7 +406,7 @@ public class MainActivity extends Activity {
                 }
                 in.close();
                 configBox.setText(out.toString("UTF-8"));
-                toast("Файл загружен");
+                toast("Файл загружен 📂");
             } catch (Exception e) {
                 toast("Не удалось прочитать файл");
             }
