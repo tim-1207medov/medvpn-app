@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.VpnService;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -21,14 +22,30 @@ import android.widget.Toast;
 import com.wireguard.android.backend.GoBackend;
 import com.wireguard.android.backend.Tunnel;
 import com.wireguard.config.Config;
+import com.wireguard.crypto.Key;
+import com.wireguard.crypto.KeyPair;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 public class MainActivity extends Activity {
 
     private static final int REQ_VPN_PERMISSION = 7;
-    private static final int REQ_PICK_FILE = 11;
     private static final String PREFS = "medvpn";
-    private static final String KEY_CONFIG = "config";
+    private static final String KEY_PROFILES = "profiles";
+    private static final String KEY_SELECTED = "selected";
+    private static final String KEY_SERVER = "server_url";
     private static final String TUNNEL_NAME = "medvpn";
+    private static final String DEFAULT_SERVER = "https://REPLACE-WITH-YOUR-API-HOST";
 
     private static final int COLOR_BG = 0xFF241608;
     private static final int COLOR_CARD = 0xFF34210C;
@@ -38,13 +55,26 @@ public class MainActivity extends Activity {
     private static final int COLOR_HONEY = 0xFFF7B32B;
     private static final int COLOR_HONEY_TEXT = 0xFF2B1B06;
     private static final int COLOR_OK = 0xFF7CE38B;
+    private static final int COLOR_ERR = 0xFFFF8A80;
 
     private GoBackend backend;
     private TextView status;
-    private EditText configBox;
+    private LinearLayout profileList;
+    private LinearLayout setupPanel;
+    private LinearLayout mainPanel;
+    private LinearLayout manualPanel;
+    private EditText serverBox;
+    private EditText codeBox;
+    private EditText deviceNameBox;
+    private EditText manualBox;
+    private TextView setupMsg;
     private Button connectBtn;
     private Button disconnectBtn;
     private boolean pendingConnect = false;
+    private boolean manualVisible = false;
+    private int selected = 0;
+
+    private final List<JSONObject> profiles = new ArrayList<>();
 
     private final Tunnel tunnel = new Tunnel() {
         @Override
@@ -68,12 +98,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         backend = new GoBackend(this);
         setContentView(buildUi());
-        String saved = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_CONFIG, "");
-        if (!saved.isEmpty()) {
-            configBox.setText(saved);
-        }
+        loadProfiles();
+        render();
         updateStatus();
     }
+
+    // ================================================================ UI ====
 
     private View buildUi() {
         ScrollView scroll = new ScrollView(this);
@@ -86,6 +116,20 @@ public class MainActivity extends Activity {
         root.setPadding(pad, dp(44), pad, pad);
         scroll.addView(root);
 
+        mainPanel = new LinearLayout(this);
+        mainPanel.setOrientation(LinearLayout.VERTICAL);
+        root.addView(mainPanel);
+
+        setupPanel = new LinearLayout(this);
+        setupPanel.setOrientation(LinearLayout.VERTICAL);
+        root.addView(setupPanel);
+
+        buildMainPanel(mainPanel);
+        buildSetupPanel(setupPanel);
+        return scroll;
+    }
+
+    private void buildMainPanel(LinearLayout root) {
         TextView title = new TextView(this);
         title.setText("🍯 Med VPN");
         title.setTextSize(38);
@@ -95,7 +139,7 @@ public class MainActivity extends Activity {
         root.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("Личный VPN на движке WireGuard.\nВставь ключ от бота — и в путь.");
+        subtitle.setText("Корпоративный доступ к системам компании.");
         subtitle.setTextSize(14);
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setGravity(Gravity.CENTER);
@@ -121,31 +165,25 @@ public class MainActivity extends Activity {
         statusCard.addView(status, new LinearLayout.LayoutParams(-1, -2));
         root.addView(statusCard);
 
-        root.addView(spacer(26));
+        root.addView(spacer(22));
 
-        configBox = new EditText(this);
-        configBox.setHint("Вставь сюда ключ из бота\n(текст конфигурации WireGuard)");
-        configBox.setHintTextColor(COLOR_MUTED);
-        configBox.setTextSize(14);
-        configBox.setTextColor(COLOR_TEXT);
-        configBox.setMinLines(8);
-        configBox.setGravity(Gravity.TOP);
-        GradientDrawable boxBg = new GradientDrawable();
-        boxBg.setColor(COLOR_CARD);
-        boxBg.setCornerRadius(dp(20));
-        boxBg.setStroke(dp(1), COLOR_STROKE);
-        configBox.setBackground(boxBg);
-        int bpad = dp(18);
-        configBox.setPadding(bpad, bpad, bpad, bpad);
-        root.addView(configBox);
+        TextView profLabel = new TextView(this);
+        profLabel.setText("Подключение");
+        profLabel.setTextSize(13);
+        profLabel.setTextColor(COLOR_MUTED);
+        root.addView(profLabel, add(0, 0, 0, 8));
 
-        root.addView(spacer(24));
+        profileList = new LinearLayout(this);
+        profileList.setOrientation(LinearLayout.VERTICAL);
+        root.addView(profileList);
+
+        root.addView(spacer(12));
 
         connectBtn = makePrimary("🍯  Подключить");
         connectBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onConnect();
+                connectSelected();
             }
         });
         root.addView(connectBtn);
@@ -164,56 +202,169 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
 
-        Button pasteBtn = makePill("📋 Вставить");
-        pasteBtn.setOnClickListener(new View.OnClickListener() {
+        Button addBtn = makePill("＋ Компания");
+        addBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                pasteFromClipboard();
+                renderSetup();
             }
         });
-        Button importBtn = makePill("📂 Файл");
-        importBtn.setOnClickListener(new View.OnClickListener() {
+        Button delBtn = makePill("🗑 Удалить");
+        delBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                pick.addCategory(Intent.CATEGORY_OPENABLE);
-                pick.setType("*/*");
-                startActivityForResult(pick, REQ_PICK_FILE);
-            }
-        });
-        Button saveBtn = makePill("💾 Сохранить");
-        saveBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                saveConfig();
+                deleteSelected();
             }
         });
 
         LinearLayout.LayoutParams p1 = new LinearLayout.LayoutParams(0, dp(48), 1f);
         p1.setMargins(0, 0, dp(5), 0);
         LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
-        p2.setMargins(dp(5), 0, dp(5), 0);
-        LinearLayout.LayoutParams p3 = new LinearLayout.LayoutParams(0, dp(48), 1f);
-        p3.setMargins(dp(5), 0, 0, 0);
-        pasteBtn.setLayoutParams(p1);
-        importBtn.setLayoutParams(p2);
-        saveBtn.setLayoutParams(p3);
-        row.addView(pasteBtn);
-        row.addView(importBtn);
-        row.addView(saveBtn);
+        p2.setMargins(dp(5), 0, 0, 0);
+        addBtn.setLayoutParams(p1);
+        delBtn.setLayoutParams(p2);
+        row.addView(addBtn);
+        row.addView(delBtn);
         root.addView(row);
 
         root.addView(spacer(30));
 
         TextView footer = new TextView(this);
-        footer.setText("При первом подключении Android спросит разрешение\nна VPN — нажми «ОК». Движок: WireGuard (wireguard-go).");
+        footer.setText("Подключение выдаёт администратор твоей компании\nпо одноразовому коду приглашения. Приватный ключ\nгенерируется на устройстве и не покидает его.\nДвижок: WireGuard (wireguard-go).");
         footer.setTextSize(12);
         footer.setTextColor(COLOR_MUTED);
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
-
-        return scroll;
     }
+
+    private void buildSetupPanel(LinearLayout root) {
+        TextView title = new TextView(this);
+        title.setText("🍯 Med VPN");
+        title.setTextSize(38);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(COLOR_HONEY);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Подключение к компании.\nЗапроси одноразовый код у своего администратора.");
+        subtitle.setTextSize(14);
+        subtitle.setTextColor(COLOR_MUTED);
+        subtitle.setGravity(Gravity.CENTER);
+        root.addView(subtitle, add(0, 12, 0, 0));
+
+        root.addView(spacer(28));
+
+        serverBox = new EditText(this);
+        serverBox.setHint("Адрес сервера Med VPN");
+        serverBox.setHintTextColor(COLOR_MUTED);
+        serverBox.setTextSize(14);
+        serverBox.setTextColor(COLOR_TEXT);
+        serverBox.setText(prefs().getString(KEY_SERVER, DEFAULT_SERVER));
+        GradientDrawable boxBg = new GradientDrawable();
+        boxBg.setColor(COLOR_CARD);
+        boxBg.setCornerRadius(dp(20));
+        boxBg.setStroke(dp(1), COLOR_STROKE);
+        int bpad = dp(18);
+        serverBox.setBackground(boxBg);
+        serverBox.setPadding(bpad, bpad, bpad, bpad);
+        root.addView(serverBox);
+
+        root.addView(spacer(12));
+
+        codeBox = new EditText(this);
+        codeBox.setHint("Код приглашения, например MED-4F2A-91BX");
+        codeBox.setHintTextColor(COLOR_MUTED);
+        codeBox.setTextSize(18);
+        codeBox.setTextColor(COLOR_TEXT);
+        codeBox.setBackground(boxBg);
+        codeBox.setPadding(bpad, bpad, bpad, bpad);
+        root.addView(codeBox);
+
+        root.addView(spacer(12));
+
+        deviceNameBox = new EditText(this);
+        String model = Build.MODEL == null ? "" : Build.MODEL;
+        deviceNameBox.setText(model);
+        deviceNameBox.setHint("Название устройства (необязательно)");
+        deviceNameBox.setHintTextColor(COLOR_MUTED);
+        deviceNameBox.setTextSize(14);
+        deviceNameBox.setTextColor(COLOR_TEXT);
+        deviceNameBox.setBackground(boxBg);
+        deviceNameBox.setPadding(bpad, bpad, bpad, bpad);
+        root.addView(deviceNameBox);
+
+        root.addView(spacer(24));
+
+        Button activateBtn = makePrimary("🍯  Активировать");
+        activateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onActivate();
+            }
+        });
+        root.addView(activateBtn);
+
+        setupMsg = new TextView(this);
+        setupMsg.setTextSize(13);
+        setupMsg.setTextColor(COLOR_MUTED);
+        setupMsg.setGravity(Gravity.CENTER);
+        root.addView(setupMsg, add(0, 12, 0, 0));
+
+        root.addView(spacer(24));
+
+        Button manualToggle = makeSecondary("⚙️  Настроить вручную (для админа)");
+        manualToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                manualVisible = !manualVisible;
+                manualPanel.setVisibility(manualVisible ? View.VISIBLE : View.GONE);
+            }
+        });
+        root.addView(manualToggle);
+
+        manualPanel = new LinearLayout(this);
+        manualPanel.setOrientation(LinearLayout.VERTICAL);
+        manualPanel.setVisibility(View.GONE);
+        root.addView(manualPanel, add(0, 16, 0, 0));
+
+        manualBox = new EditText(this);
+        manualBox.setHint("Вставь конфигурацию WireGuard целиком\n(только для администраторов)");
+        manualBox.setHintTextColor(COLOR_MUTED);
+        manualBox.setTextSize(13);
+        manualBox.setTextColor(COLOR_TEXT);
+        manualBox.setMinLines(8);
+        manualBox.setGravity(Gravity.TOP);
+        manualBox.setBackground(boxBg);
+        manualBox.setPadding(bpad, bpad, bpad, bpad);
+        manualPanel.addView(manualBox);
+
+        manualPanel.addView(spacer(12));
+
+        Button pasteBtn = makePill("📋 Вставить из буфера");
+        pasteBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pasteToManual();
+            }
+        });
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, dp(44));
+        pasteBtn.setLayoutParams(pp);
+        manualPanel.addView(pasteBtn);
+
+        manualPanel.addView(spacer(8));
+
+        Button saveManualBtn = makePrimary("🍯  Сохранить как профиль");
+        saveManualBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveManualProfile();
+            }
+        });
+        manualPanel.addView(saveManualBtn);
+    }
+
+    // ==================================================== утилиты UI ========
 
     private View spacer(int h) {
         View v = new View(this);
@@ -278,7 +429,261 @@ public class MainActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    private void pasteFromClipboard() {
+    // ==================================================== профили ===========
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    private void loadProfiles() {
+        profiles.clear();
+        try {
+            JSONArray arr = new JSONArray(prefs().getString(KEY_PROFILES, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                profiles.add(arr.getJSONObject(i));
+            }
+        } catch (Exception e) {
+            profiles.clear();
+        }
+        selected = prefs().getInt(KEY_SELECTED, 0);
+        if (selected < 0 || selected >= profiles.size()) {
+            selected = 0;
+        }
+    }
+
+    private void saveProfiles() {
+        JSONArray arr = new JSONArray();
+        for (JSONObject p : profiles) {
+            arr.put(p);
+        }
+        SharedPreferences.Editor ed = prefs().edit();
+        ed.putString(KEY_PROFILES, arr.toString());
+        ed.putInt(KEY_SELECTED, selected);
+        if (serverBox != null) {
+            ed.putString(KEY_SERVER, serverBox.getText().toString().trim());
+        }
+        ed.apply();
+    }
+
+    private void render() {
+        boolean has = !profiles.isEmpty();
+        mainPanel.setVisibility(has ? View.VISIBLE : View.GONE);
+        setupPanel.setVisibility(has ? View.GONE : View.VISIBLE);
+        if (has) {
+            rebuildProfileList();
+        }
+    }
+
+    private void renderSetup() {
+        mainPanel.setVisibility(View.GONE);
+        setupPanel.setVisibility(View.VISIBLE);
+        if (setupMsg != null) {
+            setupMsg.setTextColor(COLOR_MUTED);
+            setupMsg.setText("");
+        }
+    }
+
+    private void rebuildProfileList() {
+        if (profileList == null) {
+            return;
+        }
+        profileList.removeAllViews();
+        for (int i = 0; i < profiles.size(); i++) {
+            final int idx = i;
+            JSONObject p = profiles.get(i);
+            String name;
+            try {
+                name = p.getString("company") + (p.optString("device", "").isEmpty() ? "" : " · " + p.optString("device"));
+            } catch (Exception e) {
+                name = "Профиль " + (i + 1);
+            }
+            Button pill = makePill(name);
+            boolean active = (i == selected);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(active ? COLOR_HONEY : COLOR_CARD);
+            bg.setCornerRadius(dp(24));
+            bg.setStroke(dp(1), COLOR_STROKE);
+            pill.setBackground(bg);
+            pill.setTextColor(active ? COLOR_HONEY_TEXT : COLOR_TEXT);
+            pill.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(52));
+            lp.setMargins(0, 0, 0, dp(8));
+            pill.setLayoutParams(lp);
+            pill.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    selected = idx;
+                    prefs().edit().putInt(KEY_SELECTED, idx).apply();
+                    rebuildProfileList();
+                    updateStatus();
+                }
+            });
+            profileList.addView(pill);
+        }
+    }
+
+    private void deleteSelected() {
+        if (profiles.isEmpty()) {
+            return;
+        }
+        try {
+            backend.setState(tunnel, Tunnel.State.DOWN, null);
+        } catch (Exception ignored) {
+        }
+        profiles.remove(selected);
+        if (selected >= profiles.size()) {
+            selected = Math.max(0, profiles.size() - 1);
+        }
+        saveProfiles();
+        render();
+        updateStatus();
+        toast("Профиль удалён");
+    }
+
+    // ==================================================== активация =========
+
+    private void onActivate() {
+        String server = serverBox.getText().toString().trim();
+        String code = codeBox.getText().toString().trim().toUpperCase();
+        String deviceName = deviceNameBox.getText().toString().trim();
+        if (deviceName.isEmpty()) {
+            deviceName = Build.MODEL == null ? "Устройство" : Build.MODEL;
+        }
+        if (server.isEmpty() || code.isEmpty()) {
+            showMsg("Заполни адрес сервера и код приглашения", COLOR_MUTED);
+            return;
+        }
+        if (!server.startsWith("http://") && !server.startsWith("https://")) {
+            server = "https://" + server;
+        }
+        while (server.endsWith("/")) {
+            server = server.substring(0, server.length() - 1);
+        }
+        final String fServer = server;
+        final String fCode = code;
+        final String fDevice = deviceName;
+
+        setupMsg.setTextColor(COLOR_MUTED);
+        setupMsg.setText("Подключаемся к серверу...");
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    KeyPair kp = new KeyPair(Key.generatePrivateKey());
+                    JSONObject body = new JSONObject();
+                    body.put("code", fCode);
+                    body.put("device_name", fDevice);
+                    body.put("public_key", kp.getPublicKey().toBase64());
+
+                    final JSONObject resp = httpPostJson(fServer + "/api/activate", body);
+
+                    String priv = kp.getPrivateKey().toBase64();
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("[Interface]\n");
+                    sb.append("PrivateKey = ").append(priv).append("\n");
+                    sb.append("Address = ").append(resp.getString("address")).append("\n");
+                    String dns = resp.optString("dns", "");
+                    if (!dns.isEmpty()) {
+                        sb.append("DNS = ").append(dns).append("\n");
+                    }
+                    sb.append("[Peer]\n");
+                    sb.append("PublicKey = ").append(resp.getString("server_public_key")).append("\n");
+                    sb.append("Endpoint = ").append(resp.getString("endpoint")).append("\n");
+                    sb.append("AllowedIPs = ").append(resp.getString("allowed_ips")).append("\n");
+                    sb.append("PersistentKeepalive = 25\n");
+                    final String cfg = sb.toString();
+
+                    // Проверка, что конфиг валиден, до сохранения профиля
+                    try {
+                        Config.parse(new java.io.BufferedReader(new java.io.StringReader(cfg)));
+                    } catch (Exception e) {
+                        throw new Exception("сервер вернул некорректный конфиг: " + e.getMessage());
+                    }
+
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                JSONObject p = new JSONObject();
+                                p.put("id", UUID.randomUUID().toString());
+                                p.put("company", resp.getString("company_name"));
+                                p.put("device", fDevice);
+                                p.put("config", cfg);
+                                p.put("created", System.currentTimeMillis());
+                                profiles.add(p);
+                                selected = profiles.size() - 1;
+                                saveProfiles();
+                                render();
+                                toast("Компания добавлена 🍯");
+                            } catch (Exception e) {
+                                showMsg("Ошибка сохранения: " + e.getMessage(), COLOR_ERR);
+                            }
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            showMsg("Не получилось активировать:\n" + e.getMessage(), COLOR_ERR);
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private void showMsg(String text, int color) {
+        setupMsg.setTextColor(color);
+        setupMsg.setText(text);
+    }
+
+    private static JSONObject httpPostJson(String urlStr, JSONObject body) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(urlStr);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(20000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            OutputStream os = conn.getOutputStream();
+            os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            os.close();
+
+            int status = conn.getResponseCode();
+            InputStream is = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            StringBuilder sb = new StringBuilder();
+            if (is != null) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    sb.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                }
+                is.close();
+            }
+            String text = sb.toString();
+            JSONObject obj;
+            try {
+                obj = new JSONObject(text);
+            } catch (Exception e) {
+                throw new Exception("сервер вернул неожиданный ответ (HTTP " + status + ")");
+            }
+            if (status != 200) {
+                throw new Exception(obj.optString("detail", "HTTP " + status));
+            }
+            return obj;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    // ============================================= ручная настройка ========
+
+    private void pasteToManual() {
         ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         if (cm == null || cm.getPrimaryClip() == null || cm.getPrimaryClip().getItemCount() == 0) {
             toast("Буфер обмена пуст");
@@ -290,30 +695,58 @@ public class MainActivity extends Activity {
             toast("Буфер обмена пуст");
             return;
         }
-        configBox.setText(clip.toString());
-        toast("Ключ вставлен 🍯");
+        manualBox.setText(clip.toString());
+        toast("Вставлено 🍯");
     }
 
-    private void saveConfig() {
-        String text = configBox.getText().toString().trim();
+    private void saveManualProfile() {
+        String text = manualBox.getText().toString().trim();
         if (text.isEmpty()) {
-            toast("Сначала вставь ключ");
-            return;
-        }
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_CONFIG, text).apply();
-        toast("Ключ сохранён 💾");
-    }
-
-    private void onConnect() {
-        final String text = configBox.getText().toString().trim();
-        if (text.isEmpty()) {
-            toast("Вставь ключ из бота 🍯");
+            toast("Сначала вставь конфигурацию");
             return;
         }
         try {
             Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
         } catch (Exception e) {
-            toast("Ключ не похож на конфигурацию WireGuard:\n" + e.getMessage());
+            toast("Это не похоже на конфигурацию WireGuard:\n" + e.getMessage());
+            return;
+        }
+        JSONObject p = new JSONObject();
+        try {
+            p.put("id", UUID.randomUUID().toString());
+            p.put("company", "Ручной профиль");
+            p.put("device", "");
+            p.put("config", text);
+            p.put("created", System.currentTimeMillis());
+        } catch (Exception e) {
+            toast("Ошибка: " + e.getMessage());
+            return;
+        }
+        profiles.add(p);
+        selected = profiles.size() - 1;
+        saveProfiles();
+        render();
+        toast("Профиль сохранён 🍯");
+    }
+
+    // ============================================= подключение =============
+
+    private void connectSelected() {
+        if (profiles.isEmpty()) {
+            return;
+        }
+        final JSONObject p = profiles.get(selected);
+        final String text;
+        try {
+            text = p.getString("config");
+        } catch (Exception e) {
+            toast("Профиль повреждён");
+            return;
+        }
+        try {
+            Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
+        } catch (Exception e) {
+            toast("Конфиг в профиле некорректен:\n" + e.getMessage());
             return;
         }
         Intent consent = VpnService.prepare(this);
@@ -333,8 +766,6 @@ public class MainActivity extends Activity {
                 try {
                     Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(text)));
                     backend.setState(tunnel, Tunnel.State.UP, config);
-                    getSharedPreferences(PREFS, MODE_PRIVATE)
-                            .edit().putString(KEY_CONFIG, text).apply();
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -373,6 +804,9 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             up = false;
         }
+        if (status == null) {
+            return;
+        }
         status.setText(up ? "🟢 Подключено" : "⚪ Отключено");
         status.setTextColor(up ? COLOR_OK : COLOR_TEXT);
         connectBtn.setEnabled(!up);
@@ -385,30 +819,11 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_VPN_PERMISSION) {
-            if (resultCode == RESULT_OK && pendingConnect) {
-                pendingConnect = false;
-                String text = configBox.getText().toString().trim();
-                if (!text.isEmpty()) {
-                    doConnect(text);
-                }
+            pendingConnect = false;
+            if (resultCode == RESULT_OK) {
+                connectSelected();
             } else {
-                pendingConnect = false;
                 toast("Без разрешения системы VPN не заработает");
-            }
-        } else if (requestCode == REQ_PICK_FILE && resultCode == RESULT_OK && data != null) {
-            try {
-                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
-                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-                byte[] buf = new byte[4096];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                }
-                in.close();
-                configBox.setText(out.toString("UTF-8"));
-                toast("Файл загружен 📂");
-            } catch (Exception e) {
-                toast("Не удалось прочитать файл");
             }
         }
     }

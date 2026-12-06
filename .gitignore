@@ -1,0 +1,10 @@
+*.pyc
+__pycache__/
+server/admin.key
+server/medvpn.db
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+app/build/
