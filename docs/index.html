@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Med VPN — доступ к работе, а не к обходу</title>
+<meta name="description" content="Корпоративный доступ к внутренним системам компании и персональный доступ к собственной инфраструктуре. Пилот 14 дней бесплатно.">
+<style>
+:root {
+  --bg: #241608;
+  --surface: #34210C;
+  --stroke: #5A3D16;
+  --text: #FFE9BF;
+  --muted: #C9A468;
+  --accent: #F7B32B;
+  --ok: #7CE38B;
+  --radius: 16px;
+  --gap: clamp(16px, 4vw, 48px);
+  --content: 860px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px; line-height: 1.6; }
+main, footer { max-width: var(--content); margin: 0 auto; padding: 0 20px; }
+header.site { border-bottom: 1px solid var(--stroke); background: rgba(36,22,8,.92); }
+nav { max-width: var(--content); margin: 0 auto; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+nav .brand { color: var(--accent); font-weight: 800; margin-right: auto; font-size: 18px; text-decoration: none; }
+nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+nav a:hover, nav a:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
+h2 { font-size: clamp(24px, 4vw, 32px); color: var(--accent); margin: 0 0 10px; }
+h3 { font-size: 19px; color: var(--accent); margin: 0 0 6px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 19px; color: var(--text); max-width: 640px; }
+.muted { color: var(--muted); }
+.tagline { font-size: clamp(18px, 2.6vw, 22px); color: var(--text); font-weight: 600; }
+section { padding: calc(var(--gap) * .9) 0; border-top: 1px solid var(--stroke); }
+.hero { padding: calc(var(--gap) * 1.4) 0; border-top: none; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.btn { display: inline-block; background: var(--accent); color: #2B1B06; font-weight: 800;
+  padding: 13px 26px; border-radius: 999px; text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn:hover, .btn:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.steps .n { color: var(--accent); font-weight: 800; font-size: 22px; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 18px; }
+table.tariffs { width: 100%; border-collapse: collapse; margin: 14px 0; }
+table.tariffs th, table.tariffs td { border: 1px solid var(--stroke); padding: 12px 14px; text-align: left; font-size: 15px; }
+table.tariffs th { color: var(--accent); background: var(--surface); }
+table.tariffs td b { color: var(--accent); }
+.note { background: var(--surface); border-left: 4px solid var(--accent); border-radius: 10px;
+  padding: 14px 18px; margin: 16px 0; }
+.note.warn { border-left-color: #E5733A; }
+ul { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.fill { background: rgba(247,179,43,.14); border-bottom: 1px dashed var(--accent); padding: 0 4px; }
+footer { padding: calc(var(--gap) * .8) 0 calc(var(--gap) * 1.2); font-size: 14px; }
+footer a { color: var(--accent); }
+a { color: var(--accent); }
+code { background: var(--surface); border: 1px solid var(--stroke); border-radius: 6px; padding: 1px 6px; }
+@media (max-width: 720px) { .steps, .cards { grid-template-columns: 1fr; } table.tariffs { font-size: 13px; } }
+@media print {
+  body { background: #fff; color: #111; }
+  header.site, .btn { display: none; }
+  section { border-color: #ccc; }
+  .muted { color: #555; } h1, h2, h3 { color: #000; }
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <nav aria-label="Основная навигация">
+    <a class="brand" href="#top">🍯 Med VPN</a>
+    <a href="#companies">Компаниям</a>
+    <a href="#personal">Частным лицам</a>
+    <a href="#how">Как работает</a>
+    <a href="#security">Безопасность</a>
+    <a href="#tariffs">Тарифы</a>
+    <a href="#docs">Документы</a>
+    <a href="#contact">Контакты</a>
+    <a href="https://tim-1207medov.github.io/medvpn-app/index-en.html" hreflang="en">English</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <p class="tagline">Мы не про обход. Мы про доступ к вашей работе.</p>
+  <h1>Ваш 1С, CRM и документооборот — дома, в офисе и в командировке</h1>
+  <p class="lead">Med VPN подключает сотрудников к внутренним системам компании и соединяет
+  частных клиентов с их собственной инфраструктурой. Без реестра РКН для корпоративной модели,
+  с одноразовыми кодами и мгновенным отзывом доступа.</p>
+  <div class="cta-row">
+    <a class="btn" href="#contact">Оставить заявку на пилот</a>
+    <a class="btn ghost" href="#tariffs">Посмотреть тарифы</a>
+  </div>
+</section>
+
+<section id="companies" aria-labelledby="h-companies">
+  <h2 id="h-companies">Компаниям</h2>
+  <p class="lead">Сотрудник уехал в командировку, сидит дома или на производстве — а 1С, база
+  клиентов, камеры и CRM должны работать. Открыть эти системы в интернет — риск. Давать каждому
+  флешку с конфигами — хаос.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Что получает компания</h3>
+      <ul>
+        <li>Доступ сотрудников только к выбранным внутренним ресурсам.</li>
+        <li>Одноразовые коды активации вместо пересылки конфигов.</li>
+        <li>Мгновенный отзыв доступа одним нажатием.</li>
+        <li>Инфраструктура на вашем сервере: база WireGuard — ваша.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Что получает сотрудник</h3>
+      <ul>
+        <li>Приложение на Android: ввёл код — подключился.</li>
+        <li>Приватный ключ не покидает телефон.</li>
+        <li>Понятный список профилей по компаниям.</li>
+        <li>Ничего лишнего: без рекламы и «сюрпризов».</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="personal" aria-labelledby="h-personal">
+  <h2 id="h-personal">Частным лицам</h2>
+  <p class="lead">Вы ИП, фрилансер или частный специалист — и у вас есть свои ресурсы: рабочий
+  VPS, домашний сервер, NAS с архивом, компьютеры клиентов. Персональный тариф Med VPN
+  соединяет вас с <b>вашей собственной инфраструктурой</b>.</p>
+  <ul>
+    <li>Одно устройство, один профиль — понятно и без излишеств.</li>
+    <li>Ключ генерируется на вашем телефоне и не покидает его.</li>
+    <li>Тариф «Персональный»: <b>249 ₽ в месяц</b> (≈ $3.1), оплата в рублях.</li>
+  </ul>
+  <div class="note">
+    <p><b>Честно о границах.</b> Публичный VPN-сервис «доступ ко всему интернету для всех желающих»
+    по закону требует регистрации в реестре Роскомнадзора. Med VPN — не такой сервис: мы продаём
+    не «интернет», а подключение к вашим конкретным ресурсам — ваших компаний или вашей личной
+    инфраструктуры. Помощь в обходе блокировок мы не оказываем и не рекламируем.</p>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <h2 id="h-how">Как работает подключение</h2>
+  <div class="steps">
+    <div class="card"><span class="n">1</span><p>Заявка на пилот — через сайт или Telegram-бот.</p></div>
+    <div class="card"><span class="n">2</span><p>Администратор компании получает коды приглашения.</p></div>
+    <div class="card"><span class="n">3</span><p>Сотрудник вводит код в приложении: ключ создаётся на телефоне.</p></div>
+    <div class="card"><span class="n">4</span><p>Доступ открыт. Ушёл из компании — отзыв одним нажатием.</p></div>
+  </div>
+</section>
+
+<section id="security" aria-labelledby="h-sec">
+  <h2 id="h-sec">Безопасность</h2>
+  <div class="cards">
+    <div class="card"><h3>Ключ не покидает телефон</h3><p>Приватный ключ создаётся на устройстве сотрудника. Сервер знает только публичную часть.</p></div>
+    <div class="card"><h3>Одноразовые коды</h3><p>Код активации работает один раз и имеет срок жизни от 1 до 90 дней.</p></div>
+    <div class="card"><h3>Мгновенный отзыв</h3><p>Уволился сотрудник или потерял телефон — доступ закрывается немедленно, без пересылки конфигов.</p></div>
+    <div class="card"><h3>Только внутренние ресурсы</h3><p>AllowedIPs ограничивают список тем, к чему сотрудник имеет доступ: рабочее — да, интернет — нет.</p></div>
+  </div>
+</section>
+
+<section id="tariffs" aria-labelledby="h-tariffs">
+  <h2 id="h-tariffs">Тарифы</h2>
+  <p class="muted">Цены указаны в рублях и долларах США: российские компании и частные лица платят
+  в рублях, зарубежные компании — в долларах. Долларовые суммы — ориентировочные, при курсе около 80 ₽ за $.</p>
+
+  <h3>Для компаний</h3>
+  <table class="tariffs">
+    <tr><th>Тариф</th><th>Цена</th><th>Срок</th><th>Устройств</th><th>Для кого</th></tr>
+    <tr><td><b>Пилот</b></td><td>0 ₽ ($0)</td><td>14 дней</td><td>до 3</td><td>Знакомство с сервисом</td></tr>
+    <tr><td><b>Офис</b></td><td><b>6 400 ₽/мес</b> (≈ $80)<br>или <b>76 800 ₽/год</b> (≈ $960)</td><td>год</td><td>до 10</td><td>Небольшая команда</td></tr>
+    <tr><td><b>Компания</b></td><td><b>640 ₽ за устройство в месяц</b> (≈ $8)<br>при оплате за год — 7 680 ₽/устройство (≈ $96)</td><td>год</td><td>без лимита</td><td>Организация целиком</td></tr>
+  </table>
+  <p class="muted">Зарубежным компаниям счёт выставляется в долларах: Офис — $80/мес ($960/год),
+  Компания — $8 за устройство в месяц ($96 в год за устройство).</p>
+
+  <h3>Для частных лиц</h3>
+  <table class="tariffs">
+    <tr><th>Тариф</th><th>Цена</th><th>Срок</th><th>Устройств</th><th>Для кого</th></tr>
+    <tr><td><b>Персональный</b></td><td><b>249 ₽/мес</b> (≈ $3.1)</td><td>месяц</td><td>1</td><td>Свой VPS, домашний сервер, NAS</td></tr>
+  </table>
+
+  <div class="note">
+    <p><b>Как считалась цена.</b> Тарифы выведены из обнародованных цен VPN-рынка на декабрь 2026
+    года. Для частных лиц взята медиана российских подписок — основная масса сервисов стоит
+    100–800 ₽ в месяц, в среднем около 300 ₽; для компаний — медиана бизнес-тарифов
+    за устройство в месяц (входные решения $5–8, облачные платформы $7–14, медиана около $8).
+    Цена Med VPN держится на уровне медианы: без демпинга и без завышения.</p>
+  </div>
+
+  <div class="note">
+    <p><b>Реферальная программа.</b> Вы ИП или ИТ-консультант? Рекомендуйте Med VPN своим
+    клиентам и получайте вознаграждение с годовых контрактов
+    <span class="fill">[заполнить: размер вознаграждения]</span>. Реферальный код выдаётся автоматически.</p>
+  </div>
+</section>
+
+<section id="docs" aria-labelledby="h-docs">
+  <h2 id="h-docs">Документы</h2>
+  <p>Мы работаем прозрачно: перед оплатой вы знакомитесь с условиями.</p>
+  <ul>
+    <li><b>Публичная оферта</b> — <span class="fill">[заполнить: размещите текст оферты]</span>.</li>
+    <li><b>Политика конфиденциальности</b> — <span class="fill">[заполнить]</span>.</li>
+    <li><b>Правила возврата</b> — <span class="fill">[заполнить]</span>.</li>
+    <li><b>Реквизиты исполнителя (ИП)</b> — <span class="fill">[заполнить: ИНН и данные после регистрации ИП]</span>.</li>
+  </ul>
+</section>
+
+<section id="status-section" aria-labelledby="h-status">
+  <h2 id="h-status">Статус сервиса</h2>
+  <p>Открытая страница состояния Med VPN: работает ли сервис, сколько подключено компаний
+  и устройств. Без данных клиентов — только общие числа.</p>
+  <p>Адрес статус-страницы после запуска сервера: <code>/status</code> —
+  <span class="fill">[заполнить: полный URL после деплоя]</span>.</p>
+</section>
+
+<section id="contact" aria-labelledby="h-contact">
+  <h2 id="h-contact">Связаться с нами</h2>
+  <p>Заявку на пилот удобно оставить в Telegram-боте: он задаст три коротких вопроса,
+  и мы свяжемся с вами в течение рабочего дня.</p>
+  <ul>
+    <li>Telegram-бот: <b>@MedVPNBot</b> — <span class="fill">[заполнить: реальная ссылка на бота]</span></li>
+    <li>Почта: <span class="fill">[заполнить: адрес поддержки]</span></li>
+    <li>Телефон: <span class="fill">[заполнить]</span></li>
+  </ul>
+</section>
+
+<section id="legal" aria-labelledby="h-legal">
+  <h2 id="h-legal">Легальность</h2>
+  <p>Корпоративный VPN для доступа сотрудников к ресурсам самой компании не входит
+  в реестр публичных VPN-сервисов. Наша инфраструктура работает через оператора
+  ЦМУ ССОП — это даёт предсказуемость для бизнеса.</p>
+  <div class="note warn">
+    <p>Мы не помогаем обходить блокировки, не рекламируем такие средства и не продаём
+    «интернет без границ». Помощь в распространении средств обхода запрещена
+    ст. 14.2 КоАП РФ. Сервис предназначен только для доступа к внутренним
+    и собственным ресурсам.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><b>Med VPN</b> — корпоративный и персональный доступ. Проект в активной разработке,
+  открытый код: <a href="https://github.com/tim-1207medov/medvpn-app">GitHub: tim-1207medov/medvpn-app</a>.</p>
+  <p>Для международных клиентов сайт доступен на английском: <a href="https://tim-1207medov.github.io/medvpn-app/index-en.html">English version</a>.</p>
+  <p class="muted">Сервис не гарантирует бесперебойную работу и не несёт ответственности за
+  действия пользователей. Использование сервиса должно соответствовать законодательству
+  Российской Федерации. Цены в долларах являются ориентировочными и пересчитываются по курсу на день оплаты.</p>
+</footer>
+
+</body>
+</html>
